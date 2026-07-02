@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NovelPlatform.API/NovelPlatform.API.csproj" />
+    <Project Path="src/NovelPlatform.Application/NovelPlatform.Application.csproj" />
+    <Project Path="src/NovelPlatform.Domain/NovelPlatform.Domain.csproj" />
+    <Project Path="src/NovelPlatform.Infrastructure/NovelPlatform.Infrastructure.csproj" />
+  </Folder>
+</Solution>

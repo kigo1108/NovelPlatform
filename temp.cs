@@ -1,0 +1,1 @@
+using System; using System.Reflection; using Microsoft.EntityFrameworkCore.Migrations; class Program { static void Main() { Console.WriteLine(typeof(HistoryRepository).GetProperty("LockReleaseBehavior").PropertyType.FullName); } }

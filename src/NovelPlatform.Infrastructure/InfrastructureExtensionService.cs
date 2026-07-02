@@ -1,0 +1,67 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using NovelPlatform.Domain.Common;
+using NovelPlatform.Infrastructure.Persistence;
+using NovelPlatform.Infrastructure.Persistence.Repositories;
+using StackExchange.Redis;
+using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+using NovelPlatform.Application.Interfaces;
+using NovelPlatform.Infrastructure.Services;
+using NovelPlatform.Infrastructure.Persistence.Interceptors;
+
+namespace NovelPlatform.Infrastructure
+{
+    public static class InfrastructureExtensionService
+    {
+        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
+        {
+            // 1. Đăng ký DbContext kết nối MariaDB và Interceptor
+            services.AddHttpContextAccessor();
+            services.AddScoped<ICurrentUserContext, CurrentUserContext>();
+            services.AddScoped<AuditSaveChangesInterceptor>();
+
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+            if (!string.IsNullOrEmpty(connectionString))
+            {
+                services.AddDbContext<ApplicationDbContext>((sp, options) =>
+                {
+                    options.UseMySQL(connectionString)
+                           .ReplaceService<IHistoryRepository, CustomHistoryRepository>();
+                           
+                    var interceptor = sp.GetService<AuditSaveChangesInterceptor>();
+                    if (interceptor != null)
+                    {
+                        options.AddInterceptors(interceptor);
+                    }
+                });
+            }
+
+            // 2. Cấu hình Redis Cache-Aside & ConnectionMultiplexer cho Views/Idempotency
+            var redisConnectionString = configuration.GetConnectionString("Redis");
+            if (!string.IsNullOrEmpty(redisConnectionString))
+            {
+                services.AddStackExchangeRedisCache(options =>
+                {
+                    options.Configuration = redisConnectionString;
+                    options.InstanceName = "NovelPlatform_";
+                });
+
+                // Đăng ký ConnectionMultiplexer sử dụng Singleton
+                services.AddSingleton<IConnectionMultiplexer>(sp => 
+                    ConnectionMultiplexer.Connect(redisConnectionString));
+
+                // Đăng ký IDatabase của StackExchange.Redis để dùng cho Distributed Counter & Redlock
+                services.AddScoped(sp => 
+                    sp.GetRequiredService<IConnectionMultiplexer>().GetDatabase());
+            }
+
+            // 3. Đăng ký Repositories
+            services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
+            services.AddScoped<NovelPlatform.Domain.Repositories.IUserRepo, NovelPlatform.Infrastructure.Persistence.Repositories.UserRepository>();
+
+            return services;
+        }
+    }
+}

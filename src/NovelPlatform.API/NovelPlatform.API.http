@@ -1,0 +1,6 @@
+@NovelPlatform.API_HostAddress = http://localhost:5049
+
+GET {{NovelPlatform.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
