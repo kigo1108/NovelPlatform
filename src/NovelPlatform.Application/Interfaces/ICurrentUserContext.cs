@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace NovelPlatform.Application.Interfaces
 {
     public interface ICurrentUserContext

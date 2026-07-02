@@ -12,8 +12,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// Đăng ký OpenAPI / Swagger
+// Đăng ký OpenAPI
 builder.Services.AddOpenApi();
+builder.Services.AddSwaggerGen();
 
 // 2. Đăng ký dịch vụ của các tầng (Application & Infrastructure)
 builder.Services.AddApplicationServices();
@@ -44,6 +45,8 @@ app.UseMiddleware<CustomExceptionMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();

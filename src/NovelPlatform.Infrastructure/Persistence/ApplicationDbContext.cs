@@ -31,6 +31,15 @@ namespace NovelPlatform.Infrastructure.Persistence
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.ApplyConfigurationsFromAssembly(System.Reflection.Assembly.GetExecutingAssembly());
+
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                var idProp = entityType.FindProperty("Id");
+                if (idProp != null && idProp.ClrType == typeof(Guid))
+                {
+                    idProp.SetValueGeneratorFactory((_, _) => new NovelPlatform.Infrastructure.Persistence.ValueGenerators.UuidV7ValueGenerator());
+                }
+            }
         }
 
 

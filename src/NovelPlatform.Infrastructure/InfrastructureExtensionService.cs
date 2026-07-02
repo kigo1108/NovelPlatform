@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Infrastructure.Services;
 using NovelPlatform.Infrastructure.Persistence.Interceptors;
+using NovelPlatform.Domain.Repositories;
 
 namespace NovelPlatform.Infrastructure
 {
@@ -59,8 +60,9 @@ namespace NovelPlatform.Infrastructure
 
             // 3. Đăng ký Repositories
             services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
-            services.AddScoped<NovelPlatform.Domain.Repositories.IUserRepo, NovelPlatform.Infrastructure.Persistence.Repositories.UserRepository>();
-
+            services.AddScoped<IUserRepo,UserRepository>();
+            services.AddScoped<IPasswordHasher,PasswordHasher>();
+            services.AddScoped<IJwtProvider, JwtProvider>();
             return services;
         }
     }
