@@ -41,11 +41,6 @@ namespace NovelPlatform.Infrastructure.Persistence.Interceptors
                 {
                     entry.Entity.CreatedDate = DateTime.UtcNow;
                     entry.Entity.CreatedBy = userId;
-                    
-                    if (entry.Entity.Id == Guid.Empty)
-                    {
-                        entry.Entity.Id = Guid.CreateVersion7();
-                    }
                 }
                 else if (entry.State == EntityState.Modified)
                 {

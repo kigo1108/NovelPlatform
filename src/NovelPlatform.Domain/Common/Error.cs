@@ -1,6 +1,8 @@
+using NovelPlatform.Domain.Exceptions;
+
 namespace NovelPlatform.Domain.Common;
 
 public sealed record Error(
-    string Code,
+    ErrorCode Code,
     string Message
 );

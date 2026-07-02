@@ -4,9 +4,9 @@ namespace NovelPlatform.Domain.Exceptions
 {
     public class BusinessException : Exception
     {
-        public string ErrorCode { get; }
+        public ErrorCode ErrorCode { get; }
 
-        public BusinessException(string errorCode, string message) : base(message)
+        public BusinessException(ErrorCode errorCode, string message) : base(message)
         {
             ErrorCode = errorCode;
         }
