@@ -2,9 +2,13 @@ using NovelPlatform.Application;
 using NovelPlatform.Infrastructure;
 using NovelPlatform.API.Middlewares;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using System.Text;
+
+using NovelPlatform.API.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +18,10 @@ builder.Services.AddEndpointsApiExplorer();
 
 // Đăng ký OpenAPI
 builder.Services.AddOpenApi();
-builder.Services.AddSwaggerGen();
+builder.Services.AddCustomSwagger();
+
+// Cấu hình JWT Authentication
+builder.Services.AddCustomAuthentication(builder.Configuration);
 
 // 2. Đăng ký dịch vụ của các tầng (Application & Infrastructure)
 builder.Services.AddApplicationServices();
@@ -51,6 +58,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication(); // BẮT BUỘC nằm trước UseAuthorization
 app.UseAuthorization();
 
 // Map các API Controllers
