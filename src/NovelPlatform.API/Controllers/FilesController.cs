@@ -1,0 +1,119 @@
+using System;
+using System.IO;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using NovelPlatform.Application.Features.Files.Commands.DeleteFile;
+using NovelPlatform.Application.Features.Files.Commands.UploadFile;
+using NovelPlatform.Application.Features.Files.Queries.DownloadFile;
+using NovelPlatform.Application.Features.Files.Queries.GetFile;
+using NovelPlatform.Domain.Enums;
+
+namespace NovelPlatform.API.Controllers
+{
+    [Route("api/v1/[controller]")]
+    [ApiController]
+    public class FilesController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public FilesController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        [HttpPost("upload")]
+        [Authorize]
+        [RequestSizeLimit(10 * 1024 * 1024)] // Giới hạn 10MB
+        public async Task<IActionResult> UploadFile(IFormFile file, [FromForm] FileCategory category)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("File không hợp lệ");
+
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Guid? userId = null;
+            if (Guid.TryParse(userIdString, out var parsedUserId))
+                userId = parsedUserId;
+
+            using var stream = file.OpenReadStream();
+            var command = new UploadFileCommand(
+                FileStream: stream,
+                FileName: file.FileName,
+                ContentType: file.ContentType,
+                Length: file.Length,
+                Category: category,
+                UploadedById: userId
+            );
+
+            var result = await _mediator.Send(command);
+
+            if (result.IsSuccess)
+                return Ok(result);
+
+            return BadRequest(result);
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetFileInfo(Guid id)
+        {
+            var query = new GetFileQuery(id);
+            var result = await _mediator.Send(query);
+
+            if (result.IsSuccess)
+                return Ok(result);
+
+            return NotFound(result);
+        }
+
+        [HttpGet("{id:guid}/download")]
+        public async Task<IActionResult> DownloadFile(Guid id)
+        {
+            var query = new DownloadFileQuery(id);
+            var result = await _mediator.Send(query);
+
+            if (result.IsSuccess && result.Data != null)
+            {
+                return File(result.Data.Data, result.Data.ContentType, result.Data.FileName);
+            }
+
+            return NotFound(result);
+        }
+
+        [HttpGet("{id:guid}/preview")]
+        public async Task<IActionResult> PreviewFile(Guid id)
+        {
+            var query = new DownloadFileQuery(id);
+            var result = await _mediator.Send(query);
+
+            if (result.IsSuccess && result.Data != null)
+            {
+                Response.Headers.CacheControl = "public, max-age=86400";
+                Response.Headers.ContentDisposition = $"inline; filename=\"{result.Data.FileName}\"";
+                return File(result.Data.Data, result.Data.ContentType);
+            }
+
+            return NotFound(result);
+        }
+
+        [HttpDelete("{id:guid}")]
+        [Authorize]
+        public async Task<IActionResult> DeleteFile(Guid id)
+        {
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Guid? userId = null;
+            if (Guid.TryParse(userIdString, out var parsedUserId))
+                userId = parsedUserId;
+
+            var command = new DeleteFileCommand(id, userId);
+            var result = await _mediator.Send(command);
+
+            if (result.IsSuccess)
+                return Ok(result);
+
+            return BadRequest(result);
+        }
+    }
+}

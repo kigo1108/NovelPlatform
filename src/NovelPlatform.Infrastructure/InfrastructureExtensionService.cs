@@ -58,9 +58,11 @@ namespace NovelPlatform.Infrastructure
                     sp.GetRequiredService<IConnectionMultiplexer>().GetDatabase());
             }
 
-            // 3. Đăng ký Repositories
+            // Đăng ký các Repositories
             services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
-            services.AddScoped<IUserRepo,UserRepository>();
+            services.AddScoped<IUserRepo, UserRepository>();
+            services.AddScoped<IUserProfileRepo, UserProfileRepository>();
+            services.AddScoped<IFileStorageRepo, FileStorageRepository>();
             services.AddScoped<IPasswordHasher,PasswordHasher>();
             services.AddScoped<IJwtProvider, JwtProvider>();
             return services;
