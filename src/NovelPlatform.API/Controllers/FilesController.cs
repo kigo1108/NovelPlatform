@@ -10,6 +10,7 @@ using NovelPlatform.Application.Features.Files.Commands.DeleteFile;
 using NovelPlatform.Application.Features.Files.Commands.UploadFile;
 using NovelPlatform.Application.Features.Files.Queries.DownloadFile;
 using NovelPlatform.Application.Features.Files.Queries.GetFile;
+using NovelPlatform.Application.Features.Files.Queries.GetFiles;
 using NovelPlatform.Domain.Enums;
 
 namespace NovelPlatform.API.Controllers
@@ -49,6 +50,18 @@ namespace NovelPlatform.API.Controllers
             );
 
             var result = await _mediator.Send(command);
+
+            if (result.IsSuccess)
+                return Ok(result);
+
+            return BadRequest(result);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetFiles([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] FileCategory? category = null)
+        {
+            var query = new GetFilesQuery(pageNumber, pageSize, category);
+            var result = await _mediator.Send(query);
 
             if (result.IsSuccess)
                 return Ok(result);
