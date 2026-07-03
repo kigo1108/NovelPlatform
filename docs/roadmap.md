@@ -43,8 +43,9 @@ Dự án phát triển hệ thống Novel Platform được chia làm 3 giai đo
 | **T2.2** | Viết Repository Pattern (BaseRepo & Interfaces) cho Infrastructure. | BE Dev |
 | **T2.3** | [Auth] Use Cases: Register Command, Login Command (Tạo token JWT). | BE Dev |
 | **T2.4** | [User] Use Cases: Get User Profile, Update Profile. | BE Dev |
-| **T2.5** | [Novel] Use Cases: Create Novel, Update Novel, Get List Novels (Phân trang). | BE Dev |
-| **T2.6** | Tạo API Controllers cho Auth, Users, Novels. | BE Dev |
+| **T2.5** | [File] Use Cases: Upload FileStorage, Download FileStorage (Lưu trữ vật lý cho hệ thống, ví dụ: Avatar). | BE Dev |
+| **T2.6** | [Novel] Use Cases: Create Novel, Update Novel, Get List Novels (Phân trang). | BE Dev |
+| **T2.7** | Tạo API Controllers cho Auth, Users, Files, Novels. | BE Dev |
 
 **Sản phẩm đầu ra (Deliverables):**
 - Các API endpoints cho Đăng nhập, Đăng ký và Quản lý truyện hoạt động tốt trên Postman.
