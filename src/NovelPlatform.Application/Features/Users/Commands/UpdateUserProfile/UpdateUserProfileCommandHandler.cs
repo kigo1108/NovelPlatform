@@ -32,14 +32,14 @@ namespace NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile
                 {
                     UserId = request.UserId,
                     DisplayName = request.DisplayName ?? "Khách vãng lai",
-                    AvatarUrl = request.AvatarUrl,
+                    AvatarFileId = request.AvatarFileId,
                     Bio = request.Bio
                 };
             }
             else
             {
                 user.Profile.DisplayName = request.DisplayName ?? user.Profile.DisplayName;
-                user.Profile.AvatarUrl = request.AvatarUrl ?? user.Profile.AvatarUrl;
+                user.Profile.AvatarFileId = request.AvatarFileId ?? user.Profile.AvatarFileId;
                 user.Profile.Bio = request.Bio ?? user.Profile.Bio;
             }
             

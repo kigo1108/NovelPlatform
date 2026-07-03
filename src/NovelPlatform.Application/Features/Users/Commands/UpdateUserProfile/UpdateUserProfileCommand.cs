@@ -6,5 +6,5 @@ using NovelPlatform.Application.Features.Users.DTOs;
 
 namespace NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile
 {
-    public record UpdateUserProfileCommand(Guid UserId, string? DisplayName, string? AvatarUrl, string? Bio) : IRequest<Result<UserProfileDto>>;
+    public record UpdateUserProfileCommand(Guid UserId, string? DisplayName, Guid? AvatarFileId, string? Bio) : IRequest<Result<UserProfileDto>>;
 }

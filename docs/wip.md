@@ -20,10 +20,12 @@
 - `✅` `DELETE /api/v1/files/{id}` (T2.5)
 
 ## Đang làm (Dừng ở đây)
-- File đang sửa: Không có.
-- Task hiện tại: Đã xong T2.5. Đợi giao Task T2.6 (Quản lý Novel).
-- Vấn đề gặp phải: Không.
+- File đang sửa: Không. Đang lên kế hoạch cho T2.6.
+- Task hiện tại: Task T2.6 - [Novel] Use Cases: Create Novel, Update Novel, Get List Novels (Phân trang).
+- Vấn đề gặp phải: Bắt đầu scaffold các file cho Quản lý Tiểu thuyết.
 
 ## Bước tiếp theo (Next Steps)
 - Cần làm gì tiếp theo: 
-  1. Triển khai các Use Cases của Novel (Task T2.6).
+  1. Tạo các DTOs cho Novel.
+  2. Tạo các Commands/Queries rỗng (Empty Shells) cho luồng Novel.
+  3. Cập nhật Repositories.
