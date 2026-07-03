@@ -28,6 +28,9 @@ namespace NovelPlatform.Domain.Exceptions
         [Description("Lỗi hệ thống, vui lòng thử lại sau")]
         InternalServerError = 500,
         
+        
+
+        // User
         [Description("Email đã được sử dụng")]
         EmailExists = 1001,
         
@@ -36,5 +39,13 @@ namespace NovelPlatform.Domain.Exceptions
 
         [Description("Tên đăng nhập hoặc mật khẩu không đúng")]
         UsernameOrPasswordIncorrect = 1003,
+
+        [Description("Người dùng không tồn tại")]
+        UserNotFound = 1004,
+
+        // Profile
+        [Description("Hồ sơ người dùng không tồn tại")]
+        ProfileNotFound = 2001,
+
     }
 }

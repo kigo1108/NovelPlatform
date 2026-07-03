@@ -13,6 +13,11 @@ namespace NovelPlatform.Infrastructure.Persistence.Configurations
 
             builder.Property(e => e.Username).IsRequired().HasMaxLength(100);
             builder.HasIndex(e => e.Username).IsUnique();
+
+            builder.HasOne(e => e.Profile)
+                .WithOne(p => p.User)
+                .HasForeignKey<UserProfile>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

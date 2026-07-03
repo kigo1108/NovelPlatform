@@ -9,8 +9,9 @@ namespace NovelPlatform.Domain.Repositories;
 
 public interface IUserRepo : IBaseRepository<User>
 {
-    Task<User?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default);
-    Task<bool> IsUserNameExistsAsync(string userName, CancellationToken cancellationToken = default);
-    Task<bool> IsEmailExistsAsync(string email, CancellationToken cancellationToken = default);
-    Task<List<string>> GetPermissionsAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<User?> GetByUserNameAsync(string userName, CancellationToken ct = default);
+    Task<bool> IsUserNameExistsAsync(string userName, CancellationToken ct = default);
+    Task<bool> IsEmailExistsAsync(string email, CancellationToken ct = default);
+    Task<List<string>> GetPermissionsAsync(Guid userId, CancellationToken ct = default);
+    Task<User?> GetUserWithProfileAsync(Guid userId, CancellationToken ct = default);
 }

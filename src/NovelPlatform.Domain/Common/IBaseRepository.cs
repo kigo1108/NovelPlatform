@@ -7,12 +7,12 @@ namespace NovelPlatform.Domain.Common
 {
     public interface IBaseRepository<T> where T : class
     {
-        Task<T?> GetByIdAsync(Guid id);
-        Task<IEnumerable<T>> GetAllAsync();
-        Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate);
-        Task AddAsync(T entity);
-        void Update(T entity);
-        void Delete(T entity);
-        Task<bool> SaveChangesAsync();
+        Task<T?> GetByIdAsync(Guid id,CancellationToken ct = default);
+        Task<IEnumerable<T>> GetAllAsync(CancellationToken ct = default);
+        Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default);
+        Task AddAsync(T entity, CancellationToken ct = default);
+        void Update(T entity, CancellationToken ct = default);
+        void Delete(T entity, CancellationToken ct = default);
+        Task<bool> SaveChangesAsync(CancellationToken ct = default);
     }
 }

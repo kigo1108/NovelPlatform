@@ -16,6 +16,8 @@ namespace NovelPlatform.Infrastructure.Persistence
         public DbSet<Novel> Novels => Set<Novel>();
         public DbSet<Chapter> Chapters => Set<Chapter>();
         public DbSet<User> Users => Set<User>();
+        public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+        public DbSet<FileStorage> FileStorages => Set<FileStorage>();
         public DbSet<UserWallet> UserWallets => Set<UserWallet>();
         public DbSet<WalletTransaction> WalletTransactions => Set<WalletTransaction>();
         public DbSet<ReadingHistory> ReadingHistories => Set<ReadingHistory>();
