@@ -384,9 +384,8 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
-                    b.Property<string>("AvatarUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                    b.Property<Guid?>("AvatarFileId")
+                        .HasColumnType("char(36)");
 
                     b.Property<string>("Bio")
                         .HasMaxLength(1000)
@@ -417,6 +416,8 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .HasColumnType("char(36)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AvatarFileId");
 
                     b.HasIndex("UserId")
                         .IsUnique();
@@ -600,11 +601,18 @@ namespace NovelPlatform.Infrastructure.Migrations
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.UserProfile", b =>
                 {
+                    b.HasOne("NovelPlatform.Domain.Entities.FileStorage", "AvatarFile")
+                        .WithMany()
+                        .HasForeignKey("AvatarFileId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("NovelPlatform.Domain.Entities.User", "User")
                         .WithOne("Profile")
                         .HasForeignKey("NovelPlatform.Domain.Entities.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("AvatarFile");
 
                     b.Navigation("User");
                 });

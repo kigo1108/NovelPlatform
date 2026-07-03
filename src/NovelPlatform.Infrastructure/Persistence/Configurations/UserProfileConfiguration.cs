@@ -12,8 +12,12 @@ namespace NovelPlatform.Infrastructure.Persistence.Configurations
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.DisplayName).HasMaxLength(100);
-            builder.Property(e => e.AvatarUrl).HasMaxLength(500);
             builder.Property(e => e.Bio).HasMaxLength(1000);
+
+            builder.HasOne(e => e.AvatarFile)
+                .WithMany()
+                .HasForeignKey(e => e.AvatarFileId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }
