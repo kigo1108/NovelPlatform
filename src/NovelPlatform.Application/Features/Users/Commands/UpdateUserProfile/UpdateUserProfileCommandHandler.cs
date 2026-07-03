@@ -12,9 +12,12 @@ namespace NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile
     public class UpdateUserProfileCommandHandler : IRequestHandler<UpdateUserProfileCommand, Result<UserProfileDto>>
     {
         private readonly IUserRepo _userRepo;
-        public UpdateUserProfileCommandHandler(IUserRepo userRepo)
+        private readonly IUserProfileRepo _profileRepo;
+        
+        public UpdateUserProfileCommandHandler(IUserRepo userRepo, IUserProfileRepo profileRepo)
         {
             _userRepo = userRepo;
+            _profileRepo = profileRepo;
         }
 
         public async Task<Result<UserProfileDto>> Handle(UpdateUserProfileCommand request, CancellationToken ct)
@@ -35,6 +38,7 @@ namespace NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile
                     AvatarFileId = request.AvatarFileId,
                     Bio = request.Bio
                 };
+                await _profileRepo.AddAsync(user.Profile, ct);
             }
             else
             {

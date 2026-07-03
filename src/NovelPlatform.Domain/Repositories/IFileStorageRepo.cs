@@ -1,10 +1,14 @@
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
+using NovelPlatform.Domain.Enums;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace NovelPlatform.Domain.Repositories
 {
     public interface IFileStorageRepo : IBaseRepository<FileStorage>
     {
-        // Gợi ý: Thêm các method đặc thù nếu cần
+        Task<(List<FileStorage> Items, int TotalCount)> GetFilesPagingAsync(int pageNumber, int pageSize, FileCategory? category, CancellationToken ct = default);
     }
 }

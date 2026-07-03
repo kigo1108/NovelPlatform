@@ -21,6 +21,24 @@ namespace NovelPlatform.API.Controllers
             _mediator = mediator;
         }
 
+        [HttpGet("me/profile")]
+        public async Task<IActionResult> GetMyProfile()
+        {
+            var currentUserIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(currentUserIdString, out var currentUserId))
+            {
+                return Unauthorized("Không tìm thấy thông tin xác thực.");
+            }
+
+            var query = new GetUserProfileQuery(currentUserId);
+            var result = await _mediator.Send(query);
+
+            if (result.IsSuccess)
+                return Ok(result);
+
+            return BadRequest(result);
+        }
+
         [HttpGet("{id:guid}/profile")]
         public async Task<IActionResult> GetProfile(Guid id)
         {
@@ -35,22 +53,20 @@ namespace NovelPlatform.API.Controllers
             return BadRequest(result);
         }
 
-        [HttpPut("{id:guid}/profile")]
-        public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateUserProfileCommand command)
+        [HttpPut("me/profile")]
+        public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileCommand command)
         {
-            // Kiểm tra Auth: User chỉ được sửa Profile của chính mình
+            // Tự động lấy ID từ Token của người đang đăng nhập
             var currentUserIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!Guid.TryParse(currentUserIdString, out var currentUserId) || currentUserId != id)
+            if (!Guid.TryParse(currentUserIdString, out var currentUserId))
             {
-                return Forbid("Bạn không có quyền chỉnh sửa hồ sơ của người khác.");
+                return Unauthorized("Không tìm thấy thông tin xác thực.");
             }
 
-            if (id != command.UserId)
-            {
-                return BadRequest("ID trên đường dẫn không khớp với ID trong payload.");
-            }
+            // Ghi đè ID vào Payload, bất chấp Frontend gửi ID gì lên
+            var secureCommand = command with { UserId = currentUserId };
 
-            var result = await _mediator.Send(command);
+            var result = await _mediator.Send(secureCommand);
 
             if (result.IsSuccess)
             {
