@@ -127,12 +127,19 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Property<Guid>("AuthorId")
                         .HasColumnType("char(36)");
 
+                    b.Property<Guid?>("CoverFileId")
+                        .HasColumnType("char(36)");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
@@ -157,6 +164,10 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("CoverFileId");
 
                     b.HasIndex("Status", "TotalViews");
 
@@ -567,6 +578,24 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.Novel", b =>
+                {
+                    b.HasOne("NovelPlatform.Domain.Entities.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NovelPlatform.Domain.Entities.FileStorage", "CoverFile")
+                        .WithMany()
+                        .HasForeignKey("CoverFileId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Author");
+
+                    b.Navigation("CoverFile");
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.ReadingHistory", b =>
