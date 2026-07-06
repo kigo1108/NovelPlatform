@@ -47,5 +47,27 @@ namespace NovelPlatform.Domain.Exceptions
         [Description("Hồ sơ người dùng không tồn tại")]
         ProfileNotFound = 2001,
 
+
+        // novel
+        [Description("Tác giả không được để trống")]
+        AuthorRequired = 3001,
+        [Description("Bạn Chưa được duyệt làm tác giả")]
+        UserNotApprovedAsAuthor = 3003,
+        [Description("Bạn không có quyền chỉnh sửa tiểu thuyết này")]
+        CantEditNovel = 3004,
+        [Description("Tiểu thuyết không tồn tại")]
+        NovelNotFound = 3005,
+
+        // Author
+        [Description("Trạng thái duyệt không hợp lệ")]
+        InvalidAuthorStatus = 3102,
+        [Description("Tác giả không tồn tại hoặc chưa được duyệt")]
+        AuthorNotFound = 3103,
+        [Description("Bạn không có quyền sửa tác giả này")]
+        CantEditAuthor = 3104,
+
+        // File
+        [Description("File không tồn tại")]
+        FileNotFound = 4001,
     }
 }

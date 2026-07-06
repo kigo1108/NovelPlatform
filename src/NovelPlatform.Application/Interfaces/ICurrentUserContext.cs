@@ -2,7 +2,7 @@ namespace NovelPlatform.Application.Interfaces
 {
     public interface ICurrentUserContext
     {
-        string? UserId { get; }
+        Guid? UserId { get; }
         IEnumerable<string> Permissions { get; }
         bool HasPermission(string permissionKey);
     }

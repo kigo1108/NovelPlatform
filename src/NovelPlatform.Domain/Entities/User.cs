@@ -12,5 +12,7 @@ namespace NovelPlatform.Domain.Entities
         // Navigation properties
         public UserProfile? Profile { get; set; }
         public ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
+        
+        public ICollection<Novel> UploadedNovels { get; set; } = new List<Novel>();
     }
 }

@@ -35,7 +35,7 @@ namespace NovelPlatform.Application.Features.Files.Commands.DeleteFile
                 }
             }
 
-            _fileRepo.Delete(file);
+            file.IsDeleted = true;
             await _fileRepo.SaveChangesAsync(ct);
 
             return Result<Unit>.Ok(Unit.Value);

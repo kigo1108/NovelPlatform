@@ -27,6 +27,7 @@ namespace NovelPlatform.Infrastructure.Persistence
         public DbSet<Role> Roles => Set<Role>();
         public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
         public DbSet<UserRole> UserRoles => Set<UserRole>();
+        public DbSet<Author> Authors => Set<Author>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -40,6 +41,17 @@ namespace NovelPlatform.Infrastructure.Persistence
                 if (idProp != null && idProp.ClrType == typeof(Guid))
                 {
                     idProp.SetValueGeneratorFactory((_, _) => new NovelPlatform.Infrastructure.Persistence.ValueGenerators.UuidV7ValueGenerator());
+                }
+
+                // Global Query Filter cho Soft Delete
+                if (typeof(FullAuditEntity).IsAssignableFrom(entityType.ClrType))
+                {
+                    var parameter = System.Linq.Expressions.Expression.Parameter(entityType.ClrType, "e");
+                    var propertyMethodInfo = typeof(Microsoft.EntityFrameworkCore.EF).GetMethod("Property")!.MakeGenericMethod(typeof(bool));
+                    var isDeletedProperty = System.Linq.Expressions.Expression.Call(propertyMethodInfo, parameter, System.Linq.Expressions.Expression.Constant("IsDeleted"));
+                    var compareExpression = System.Linq.Expressions.Expression.MakeBinary(System.Linq.Expressions.ExpressionType.Equal, isDeletedProperty, System.Linq.Expressions.Expression.Constant(false));
+                    var lambda = System.Linq.Expressions.Expression.Lambda(compareExpression, parameter);
+                    modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
                 }
             }
         }

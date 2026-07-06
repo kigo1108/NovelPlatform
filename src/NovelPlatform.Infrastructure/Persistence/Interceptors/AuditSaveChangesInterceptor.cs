@@ -33,7 +33,7 @@ namespace NovelPlatform.Infrastructure.Persistence.Interceptors
         {
             if (context == null) return;
 
-            var userId = _currentUserContext.UserId ?? "System";
+            Guid? userId = _currentUserContext.UserId;
 
             foreach (var entry in context.ChangeTracker.Entries<FullAuditEntity>())
             {
