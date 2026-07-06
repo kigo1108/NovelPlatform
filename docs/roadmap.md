@@ -46,6 +46,7 @@ Dự án phát triển hệ thống Novel Platform được chia làm 3 giai đo
 | **T2.5** | [File] Use Cases: Upload FileStorage, Download FileStorage (Lưu trữ vật lý cho hệ thống, ví dụ: Avatar). | BE Dev |
 | **T2.6** | [Novel] Use Cases: Create Novel, Update Novel, Get List Novels (Phân trang). | BE Dev |
 | **T2.7** | Tạo API Controllers cho Auth, Users, Files, Novels. | BE Dev |
+| **T2.8** | [Auth] Triển khai RBAC (Role-Based Access Control) với Custom Policies. | BE Dev |
 
 **Sản phẩm đầu ra (Deliverables):**
 - Các API endpoints cho Đăng nhập, Đăng ký và Quản lý truyện hoạt động tốt trên Postman.

@@ -15,7 +15,14 @@ namespace NovelPlatform.Infrastructure.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public string? UserId => _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+        public Guid? UserId
+        {
+            get
+            {
+                var value = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+                return Guid.TryParse(value, out var parsed) ? parsed : null;
+            }
+        }
 
         public IEnumerable<string> Permissions => _httpContextAccessor.HttpContext?.User?.Claims
             .Where(c => c.Type == "permission" || c.Type == "permissions")

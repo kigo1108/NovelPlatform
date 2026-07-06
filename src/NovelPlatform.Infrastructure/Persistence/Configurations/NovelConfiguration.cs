@@ -13,13 +13,20 @@ namespace NovelPlatform.Infrastructure.Persistence.Configurations
             
             builder.HasIndex(e => new { e.Status, e.TotalViews });
 
-            builder.Property(e => e.Title).IsRequired().HasMaxLength(500);
-            builder.Property(e => e.Status).IsRequired().HasMaxLength(50);
+            builder.Property(e => e.Title).IsRequired().HasMaxLength(255);
+            builder.Property(e => e.Status).IsRequired().HasMaxLength(50).HasConversion<string>();
             builder.Property(e => e.Description).HasMaxLength(4000);
 
-            builder.HasOne(e => e.Author)
-                .WithMany()
-                .HasForeignKey(e => e.AuthorId)
+            // N-1 with Author (Tác giả gốc)
+            builder.HasOne(x => x.Author)
+                .WithMany(x => x.Novels)
+                .HasForeignKey(x => x.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // N-1 with User (Uploader)
+            builder.HasOne(x => x.Uploader)
+                .WithMany(u => u.UploadedNovels)
+                .HasForeignKey(x => x.UploaderId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.CoverFile)

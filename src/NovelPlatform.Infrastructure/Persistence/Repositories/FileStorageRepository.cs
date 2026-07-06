@@ -38,5 +38,10 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
 
             return (items, totalCount);
         }
+
+        public async Task<bool> IsFileExistsAsync(Guid fileId, CancellationToken ct = default)
+        {
+            return await _dbContext.FileStorages.AnyAsync(f => f.Id == fileId, ct);
+        }
     }
 }

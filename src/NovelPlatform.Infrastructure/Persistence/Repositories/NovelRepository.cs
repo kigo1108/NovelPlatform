@@ -1,0 +1,61 @@
+using NovelPlatform.Domain.Entities;
+using NovelPlatform.Domain.Repositories;
+using Microsoft.EntityFrameworkCore;
+using System.Threading;
+using System.Threading.Tasks;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NovelPlatform.Domain.Enums;
+
+namespace NovelPlatform.Infrastructure.Persistence.Repositories
+{
+    public class NovelRepository : BaseRepository<Novel>, INovelRepo
+    {
+        public NovelRepository(ApplicationDbContext context) : base(context)
+        {
+        }
+
+        public async Task<(List<Novel> Items, int TotalCount)> GetNovelsPagingAsync(int pageNumber, int pageSize, Guid? authorId, NovelStatus? status,bool IsApproved, string? searchKeyword, CancellationToken ct = default)
+        {
+            var query = _context.Set<Novel>()
+                .Include(x => x.Author)
+                .Include(x => x.CoverFile)
+                .Where(x => !x.IsDeleted)
+                .AsNoTracking();
+
+            if (authorId.HasValue)
+            {
+                query = query.Where(x => x.AuthorId == authorId.Value);
+            }
+
+            if (status.HasValue)
+            {
+                query = query.Where(x => x.Status == status);
+            }
+
+            if (!string.IsNullOrEmpty(searchKeyword))
+            {
+                query = query.Where(x => x.Title.Contains(searchKeyword));
+            }
+            query = query.Where(x => x.IsApproved == IsApproved);
+
+            var totalCount = await query.CountAsync(ct);
+            var items = await query.OrderByDescending(x => x.CreatedDate)
+                                   .Skip((pageNumber - 1) * pageSize)
+                                   .Take(pageSize)
+                                   .ToListAsync(ct);
+
+            return (items, totalCount);
+        }
+
+        public async Task<Novel?> GetNovelWithDetailsAsync(Guid id, CancellationToken ct = default)
+        {
+            return await _context.Set<Novel>()
+                .Include(x => x.Author)
+                .Include(x => x.CoverFile)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct);
+        }
+    }
+}
