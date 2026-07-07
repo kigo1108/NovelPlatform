@@ -9,11 +9,13 @@ using NovelPlatform.Application.Features.Novels.Queries.GetNovelById;
 using NovelPlatform.Application.Features.Novels.Queries.GetNovels;
 using System;
 using System.Threading.Tasks;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace NovelPlatform.API.Controllers
 {
     [Route("api/v1/[controller]")]
     [ApiController]
+    [Tags("5. Quản lý Tiểu thuyết (Novels)")]
     public class NovelsController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -24,6 +26,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet]
+        [SwaggerOperation(Summary = "Lấy danh sách tiểu thuyết", Description = "Lấy danh sách truyện có phân trang và tìm kiếm")]
         public async Task<IActionResult> GetNovels([FromQuery] GetNovelsQuery query)
         {
             var result = await _mediator.Send(query);
@@ -32,6 +35,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [SwaggerOperation(Summary = "Lấy chi tiết tiểu thuyết", Description = "Lấy thông tin chi tiết của một tiểu thuyết theo ID")]
         public async Task<IActionResult> GetNovel(Guid id)
         {
             var result = await _mediator.Send(new GetNovelByIdQuery(id));
@@ -41,21 +45,20 @@ namespace NovelPlatform.API.Controllers
 
         [HttpPost]
         [Authorize]
+        [SwaggerOperation(Summary = "Tạo tiểu thuyết mới", Description = "Yêu cầu đăng nhập. Tác giả của truyện phải ở trạng thái Approved.")]
         public async Task<IActionResult> CreateNovel([FromBody] CreateNovelCommand command)
         {
             var result = await _mediator.Send(command);
-            if (result.IsSuccess) return CreatedAtAction(nameof(GetNovel), new { id = result.Data.Id }, result.Data);
+            if (result.IsSuccess) return CreatedAtAction(nameof(GetNovel), new { id = result.Data!.Id }, result.Data);
             return BadRequest(result.Error);
         }
 
         [HttpPut("{id}")]
         [Authorize]
+        [SwaggerOperation(Summary = "Cập nhật tiểu thuyết", Description = "Yêu cầu đăng nhập. Chỉ người đăng truyện mới có quyền cập nhật.")]
         public async Task<IActionResult> UpdateNovel(Guid id, [FromBody] UpdateNovelCommand command)
         {
-            if (id != command.Id)
-            {
-                return BadRequest("ID trong URL không khớp với ID trong thân yêu cầu.");
-            }
+            command = command with { Id = id };
 
             var result = await _mediator.Send(command);
             if (result.IsSuccess) return Ok(result.Data);
@@ -64,6 +67,7 @@ namespace NovelPlatform.API.Controllers
 
         [HttpDelete("{id}")]
         [Authorize]
+        [SwaggerOperation(Summary = "Xoá tiểu thuyết", Description = "Xoá mềm. Chỉ Admin hoặc người đăng truyện mới có quyền xoá.")]
         public async Task<IActionResult> DeleteNovel(Guid id)
         {
             var result = await _mediator.Send(new DeleteNovelCommand(id));
@@ -76,12 +80,10 @@ namespace NovelPlatform.API.Controllers
         /// </summary>
         [HttpPatch("{id}/approve")]
         [Authorize]
+        [SwaggerOperation(Summary = "[Admin] Duyệt tiểu thuyết", Description = "Yêu cầu quyền Admin. Cập nhật trạng thái duyệt của truyện.")]
         public async Task<IActionResult> ApproveNovel(Guid id, [FromBody] ApproveNovelCommand command)
         {
-            if (id != command.Id)
-            {
-                return BadRequest("ID trong URL không khớp với ID trong thân yêu cầu.");
-            }
+            command = command with { Id = id };
 
             var result = await _mediator.Send(command);
             if (result.IsSuccess) return Ok(result.Data);

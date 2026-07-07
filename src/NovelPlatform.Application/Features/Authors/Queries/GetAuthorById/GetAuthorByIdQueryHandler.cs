@@ -20,12 +20,10 @@ namespace NovelPlatform.Application.Features.Authors.Queries.GetAuthorById
 
         public async Task<Result<AuthorDto>> Handle(GetAuthorByIdQuery request, CancellationToken ct)
         {
-            // TODO: Bạn viết logic ở đây
-            // Gợi ý:
-            // 1. GetByIdAsync
-            // 2. Nếu null -> return NotFound
-            // 3. Return Result<AuthorDto>.Ok(AuthorDto.MapToDto(author))
-            throw new NotImplementedException();
+            var author = await _authorRepo.GetByIdAsync(request.Id, ct);
+            if (author == null)
+                return Result<AuthorDto>.Fail(new Error(ErrorCode.AuthorNotFound, "Tác giả không tồn tại hoặc chưa được duyệt"));
+            return Result<AuthorDto>.Ok(AuthorDto.MapToDto(author));
         }
     }
 }

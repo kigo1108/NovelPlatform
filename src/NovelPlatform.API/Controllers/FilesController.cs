@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Swashbuckle.AspNetCore.Annotations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -17,6 +18,7 @@ namespace NovelPlatform.API.Controllers
 {
     [Route("api/v1/[controller]")]
     [ApiController]
+    [Tags("3. Quản lý Tệp tin (Files)")]
     public class FilesController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -58,6 +60,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet]
+        [SwaggerOperation(Summary = "Lấy danh sách tệp tin", Description = "Lấy danh sách các tệp tin đã upload kèm phân trang.")]
         public async Task<IActionResult> GetFiles([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] FileCategory? category = null)
         {
             var query = new GetFilesQuery(pageNumber, pageSize, category);
@@ -70,6 +73,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet("{id:guid}")]
+        [SwaggerOperation(Summary = "Lấy thông tin tệp tin", Description = "Lấy siêu dữ liệu (metadata) của tệp tin theo ID.")]
         public async Task<IActionResult> GetFileInfo(Guid id)
         {
             var query = new GetFileQuery(id);
@@ -82,6 +86,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet("{id:guid}/download")]
+        [SwaggerOperation(Summary = "Tải tệp tin", Description = "Tải file xuống máy (download).")]
         public async Task<IActionResult> DownloadFile(Guid id)
         {
             var query = new DownloadFileQuery(id);
@@ -96,6 +101,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet("{id:guid}/preview")]
+        [SwaggerOperation(Summary = "Xem trước tệp tin", Description = "Hiển thị trực tiếp nội dung tệp tin (ví dụ: ảnh) trên trình duyệt.")]
         public async Task<IActionResult> PreviewFile(Guid id)
         {
             var query = new DownloadFileQuery(id);

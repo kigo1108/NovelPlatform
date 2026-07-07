@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.Application.Features.Auth.Commands.Login;
 using NovelPlatform.Application.Features.Auth.Commands.Register;
 using System.Threading.Tasks;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace NovelPlatform.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")] // Route sẽ là: /api/v1/auth
+    [Tags("1. Xác thực & Phân quyền (Auth)")]
     public class AuthController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -18,6 +20,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpPost("register")]
+        [SwaggerOperation(Summary = "Đăng ký tài khoản", Description = "Đăng ký tài khoản mới. Yêu cầu nhập email và mật khẩu.")]
         public async Task<IActionResult> Register([FromBody] RegisterCommand command)
         {
             // MediatR sẽ tự động tìm đến RegisterCommandHandler
@@ -34,6 +37,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpPost("login")]
+        [SwaggerOperation(Summary = "Đăng nhập hệ thống", Description = "Xác thực người dùng và trả về JWT Token.")]
         public async Task<IActionResult> Login([FromBody] LoginCommand command)
         {
             var result = await _mediator.Send(command);

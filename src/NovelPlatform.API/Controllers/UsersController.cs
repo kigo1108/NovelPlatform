@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Swashbuckle.AspNetCore.Annotations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +13,7 @@ namespace NovelPlatform.API.Controllers
     [Route("api/v1/[controller]")]
     [ApiController]
     [Authorize]
+    [Tags("2. Quản lý Người dùng (Users)")]
     public class UsersController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -39,7 +41,8 @@ namespace NovelPlatform.API.Controllers
             return BadRequest(result);
         }
 
-        [HttpGet("{id:guid}/profile")]
+        [HttpGet("{id}/profile")]
+        [SwaggerOperation(Summary = "Xem hồ sơ người dùng", Description = "Lấy thông tin công khai của người dùng theo ID.")]
         public async Task<IActionResult> GetProfile(Guid id)
         {
             var query = new GetUserProfileQuery(id);
@@ -54,19 +57,10 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpPut("me/profile")]
+        [SwaggerOperation(Summary = "Cập nhật hồ sơ cá nhân", Description = "Cập nhật thông tin của người dùng đang đăng nhập.")]
         public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileCommand command)
         {
-            // Tự động lấy ID từ Token của người đang đăng nhập
-            var currentUserIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!Guid.TryParse(currentUserIdString, out var currentUserId))
-            {
-                return Unauthorized("Không tìm thấy thông tin xác thực.");
-            }
-
-            // Ghi đè ID vào Payload, bất chấp Frontend gửi ID gì lên
-            var secureCommand = command with { UserId = currentUserId };
-
-            var result = await _mediator.Send(secureCommand);
+            var result = await _mediator.Send(command);
 
             if (result.IsSuccess)
             {

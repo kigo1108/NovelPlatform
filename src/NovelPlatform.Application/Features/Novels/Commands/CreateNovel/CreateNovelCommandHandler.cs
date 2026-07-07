@@ -72,7 +72,8 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
 
             await _novelRepo.AddAsync(NewNovel, ct);
             await _novelRepo.SaveChangesAsync(ct);
-            return Result<NovelDto>.Ok(NovelDto.MapToDto(NewNovel));
+            var savedNovel = await _novelRepo.GetNovelWithDetailsAsync(NewNovel.Id, ct);
+            return Result<NovelDto>.Ok(NovelDto.MapToDto(savedNovel!));
         }
     }
 }

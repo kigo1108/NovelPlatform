@@ -20,14 +20,12 @@ namespace NovelPlatform.Application.Features.Novels.Commands.ApproveNovel
 
         public async Task<Result<NovelDto>> Handle(ApproveNovelCommand request, CancellationToken ct)
         {
-            // TODO: Bạn viết logic ở đây
-            // Gợi ý:
-            // 1. GetByIdAsync kiểm tra Novel có tồn tại không
-            // 2. novel.IsApproved = request.IsApproved;
-            // 3. SaveChangesAsync
-            // 4. Return Result<NovelDto>.Ok(NovelDto.MapToDto(novel))
-            // Lưu ý: API này chỉ dành cho Admin (sẽ gắn [Authorize] ở Controller)
-            throw new NotImplementedException();
+            var novel = await _novelRepo.GetByIdAsync(request.Id, ct);
+            if (novel == null) {    return Result<NovelDto>.Fail(new Error(ErrorCode.NotFound, "Không tìm thấy tiểu thuyết.")); }
+            novel.IsApproved = request.IsApproved;
+            await _novelRepo.SaveChangesAsync(ct);
+            var updatedNovel = await _novelRepo.GetNovelWithDetailsAsync(novel.Id, ct);
+            return Result<NovelDto>.Ok(NovelDto.MapToDto(updatedNovel!));
         }
     }
 }
