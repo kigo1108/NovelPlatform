@@ -6,6 +6,7 @@ using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
 using NovelPlatform.Application.Features.Users.DTOs;
+using NovelPlatform.Application.Interfaces;
 
 namespace NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile
 {
@@ -13,27 +14,42 @@ namespace NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile
     {
         private readonly IUserRepo _userRepo;
         private readonly IUserProfileRepo _profileRepo;
+        private readonly ICurrentUserContext _currentUser;
+        private readonly IFileStorageRepo _fileStorageRepo;
         
-        public UpdateUserProfileCommandHandler(IUserRepo userRepo, IUserProfileRepo profileRepo)
+        public UpdateUserProfileCommandHandler(IUserRepo userRepo, IUserProfileRepo profileRepo, ICurrentUserContext currentUser,
+            IFileStorageRepo fileStorageRepo)
         {
             _userRepo = userRepo;
             _profileRepo = profileRepo;
+            _currentUser = currentUser;
+            _fileStorageRepo = fileStorageRepo;
         }
 
         public async Task<Result<UserProfileDto>> Handle(UpdateUserProfileCommand request, CancellationToken ct)
         {
-            var user = await _userRepo.GetUserWithProfileAsync(request.UserId, ct);
+            var userId = _currentUser.UserId;
+            if (userId == null)
+            {
+                return Result<UserProfileDto>.Fail(new Error(ErrorCode.UnAuthorized, "Không tìm thấy thông tin đăng nhập."));
+            }
+
+            var user = await _userRepo.GetUserWithProfileAsync(userId.Value, ct);
             
             if (user == null) 
             {
                 return Result<UserProfileDto>.Fail(new Error(ErrorCode.UserNotFound, "Người dùng không tồn tại"));
+            }
+            if (request.AvatarFileId.HasValue) {
+                var exitstFile = await _fileStorageRepo.IsFileExistsAsync(request.AvatarFileId.Value, ct);
+                if (!exitstFile) return Result<UserProfileDto>.Fail(new Error(ErrorCode.FileNotFound, "File không tồn tại"));
             }
 
             if (user.Profile == null)
             {
                 user.Profile = new UserProfile
                 {
-                    UserId = request.UserId,
+                    UserId = userId.Value,
                     DisplayName = request.DisplayName ?? "Khách vãng lai",
                     AvatarFileId = request.AvatarFileId,
                     Bio = request.Bio

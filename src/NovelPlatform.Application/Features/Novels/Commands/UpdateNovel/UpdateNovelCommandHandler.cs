@@ -66,8 +66,9 @@ namespace NovelPlatform.Application.Features.Novels.Commands.UpdateNovel
             novel.Status = request.Status;
 
             await _novelRepo.SaveChangesAsync(ct);
+            var updatedNovel = await _novelRepo.GetNovelWithDetailsAsync(novel.Id, ct);
 
-            return Result<NovelDto>.Ok(NovelDto.MapToDto(novel));
+            return Result<NovelDto>.Ok(NovelDto.MapToDto(updatedNovel!));
         }
     }
 }

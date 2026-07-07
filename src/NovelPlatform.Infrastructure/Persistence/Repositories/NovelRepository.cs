@@ -22,7 +22,7 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             var query = _context.Set<Novel>()
                 .Include(x => x.Author)
                 .Include(x => x.CoverFile)
-                .Where(x => !x.IsDeleted)
+                .Include(x => x.Uploader).ThenInclude(u => u!.Profile)
                 .AsNoTracking();
 
             if (authorId.HasValue)
@@ -55,6 +55,7 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             return await _context.Set<Novel>()
                 .Include(x => x.Author)
                 .Include(x => x.CoverFile)
+                .Include(x => x.Uploader).ThenInclude(u => u!.Profile)
                 .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct);
         }
     }

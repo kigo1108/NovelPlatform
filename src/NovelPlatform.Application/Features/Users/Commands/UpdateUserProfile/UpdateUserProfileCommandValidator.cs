@@ -9,7 +9,7 @@ namespace NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile
             // Gợi ý: RuleFor(x => x.UserId).NotEmpty();
             // Gợi ý: RuleFor(x => x.DisplayName).MaximumLength(100);
             // Gợi ý: Check MaximumLength cho AvatarUrl (500) và Bio (1000).
-            RuleFor(x => x.UserId).NotEmpty().WithMessage("UserId không được để trống.");
+            // Ghi chú: Không cần validate UserId vì nó lấy từ Token (ICurrentUserContext)
             RuleFor(x => x.DisplayName).MaximumLength(100).WithMessage("Tên hiển thị không được vượt quá 100 ký tự.");
 
             RuleFor(x => x.Bio).MaximumLength(1000).WithMessage("Tiểu sử không được vượt quá 1000 ký tự.");

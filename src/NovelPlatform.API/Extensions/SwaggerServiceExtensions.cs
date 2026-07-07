@@ -9,6 +9,7 @@ namespace NovelPlatform.API.Extensions
         {
             services.AddSwaggerGen(c =>
             {
+                c.EnableAnnotations();
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
                     Name = "Authorization",

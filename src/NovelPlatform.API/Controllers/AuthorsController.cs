@@ -7,13 +7,13 @@ using NovelPlatform.Application.Features.Authors.Commands.DeleteAuthor;
 using NovelPlatform.Application.Features.Authors.Commands.UpdateAuthor;
 using NovelPlatform.Application.Features.Authors.Queries.GetAuthorById;
 using NovelPlatform.Application.Features.Authors.Queries.GetAuthors;
-using System;
-using System.Threading.Tasks;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace NovelPlatform.API.Controllers
 {
     [Route("api/v1/[controller]")]
     [ApiController]
+    [Tags("4. Quản lý Tác giả (Authors)")]
     public class AuthorsController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -24,6 +24,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet]
+        [SwaggerOperation(Summary = "Lấy danh sách tác giả", Description = "Lấy danh sách tác giả có phân trang và tìm kiếm")]
         public async Task<IActionResult> GetAuthors([FromQuery] GetAuthorsQuery query)
         {
             var result = await _mediator.Send(query);
@@ -32,6 +33,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [SwaggerOperation(Summary = "Lấy chi tiết tác giả", Description = "Lấy thông tin chi tiết của một tác giả theo ID")]
         public async Task<IActionResult> GetAuthor(Guid id)
         {
             var result = await _mediator.Send(new GetAuthorByIdQuery(id));
@@ -41,6 +43,7 @@ namespace NovelPlatform.API.Controllers
 
         [HttpPost]
         [Authorize]
+        [SwaggerOperation(Summary = "Tạo tác giả mới", Description = "Yêu cầu đăng nhập. Tạo hồ sơ tác giả mới, mặc định là Pending.")]
         public async Task<IActionResult> CreateAuthor([FromBody] CreateAuthorCommand command)
         {
             var result = await _mediator.Send(command);
@@ -50,12 +53,10 @@ namespace NovelPlatform.API.Controllers
 
         [HttpPut("{id}")]
         [Authorize]
+        [SwaggerOperation(Summary = "Cập nhật tác giả", Description = "Yêu cầu đăng nhập. Chỉ Admin hoặc người tạo tác giả mới được sửa.")]
         public async Task<IActionResult> UpdateAuthor(Guid id, [FromBody] UpdateAuthorCommand command)
         {
-            if (id != command.Id)
-            {
-                return BadRequest("ID trong URL không khớp với ID trong thân yêu cầu.");
-            }
+            command = command with { Id = id };
 
             var result = await _mediator.Send(command);
             if (result.IsSuccess) return Ok(result.Data);
@@ -64,6 +65,7 @@ namespace NovelPlatform.API.Controllers
 
         [HttpDelete("{id}")]
         [Authorize]
+        [SwaggerOperation(Summary = "Xoá tác giả", Description = "Xoá mềm. Chỉ Admin hoặc người tạo tác giả mới được xoá.")]
         public async Task<IActionResult> DeleteAuthor(Guid id)
         {
             var result = await _mediator.Send(new DeleteAuthorCommand(id));
@@ -76,12 +78,10 @@ namespace NovelPlatform.API.Controllers
         /// </summary>
         [HttpPatch("{id}/approve")]
         [Authorize]
+        [SwaggerOperation(Summary = "[Admin] Duyệt tác giả", Description = "Yêu cầu quyền Admin. Cập nhật trạng thái duyệt/từ chối tác giả.")]
         public async Task<IActionResult> ApproveAuthor(Guid id, [FromBody] ApproveAuthorCommand command)
         {
-            if (id != command.Id)
-            {
-                return BadRequest("ID trong URL không khớp với ID trong thân yêu cầu.");
-            }
+            command = command with { Id = id };
 
             var result = await _mediator.Send(command);
             if (result.IsSuccess) return Ok(result.Data);
