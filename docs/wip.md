@@ -17,6 +17,8 @@
 - [x] Refactor: Tối ưu DB Query - Bỏ qua query nếu CoverFileId/AuthorId không đổi (UpdateNovel, UpdateAuthor).
 - [x] Refactor: Phân quyền Ownership - Update/Delete Author check `CreatedBy` + `HasPermission`, Update/Delete Novel check `UploaderId`.
 
+- [x] Task T2.9 - [Auth] Triển khai RBAC (Permission-based) hoàn chỉnh: UserPermission entity, JwtProvider add Roles, Custom PermissionAuthorizationHandler.
+
 ## Trạng thái các API Endpoints
 
 ### Auth Service
@@ -41,20 +43,20 @@
 - `✅` `GET /api/v1/novels` (T2.6) - Danh sách truyện (phân trang)
 - `✅` `GET /api/v1/novels/{id}` (T2.6) - Chi tiết truyện
 - `✅` `DELETE /api/v1/novels/{id}` (T2.6) - Xoá mềm truyện (kiểm tra Ownership)
-- `✅` `PATCH /api/v1/novels/{id}/approve` (T2.6.1) - Admin duyệt truyện
+- `✅` `PATCH /api/v1/novels/{id}/approve` (T2.6.1) - Admin duyệt truyện (RBAC: CanApproveNovel)
 
 ### Author Service
 - `✅` `POST /api/v1/authors` (T2.7) - Tạo tác giả (kiểm tra Avatar file)
 - `✅` `PUT /api/v1/authors/{id}` (T2.7) - Cập nhật tác giả (Ownership + tối ưu DB query)
 - `✅` `DELETE /api/v1/authors/{id}` (T2.7) - Xoá mềm tác giả (Ownership)
-- `✅` `PATCH /api/v1/authors/{id}/approve` (T2.7) - Duyệt/Từ chối tác giả
+- `✅` `PATCH /api/v1/authors/{id}/approve` (T2.7) - Duyệt/Từ chối tác giả (RBAC: CanApproveAuthor)
 - `✅` `GET /api/v1/authors` (T2.7.1) - Danh sách tác giả (phân trang + tìm kiếm)
 - `✅` `GET /api/v1/authors/{id}` (T2.7.1) - Chi tiết tác giả
 
 ## Đang làm (Dừng ở đây)
-- Task hiện tại: Triển khai RBAC (Role-Based Access Control) và Policy-based Authorization trong Program.cs. Cần đảm bảo phân quyền Admin rõ ràng cho các API duyệt truyện, tác giả.
+- Task hiện tại: Đã hoàn tất cấu hình RBAC (Sprint 2 - T2.9).
+- Vấn đề gặp phải: Chờ Lập trình viên chạy lệnh Migration để tạo bảng UserPermission, sau đó tự Seed data bằng SQL.
 
 ## Bước tiếp theo (Next Steps)
-1. **Ngay bây giờ:** Thêm Role vào Auth/Token, cấu hình Policy (`RequireAdminRole`) trong `Program.cs`.
-2. **Tiếp theo:** Gắn Policy `[Authorize(Policy = "...")]` vào các Controller (ApproveNovel, ApproveAuthor...).
-3. **Sau đó:** Bắt đầu module Chapter (DTOs, Repository, MinIO, Redis Cache-Aside).
+1. **Lập trình viên:** Chạy lệnh add migration cho `UserPermission` và update DB. Seed roles, permissions.
+2. **Hệ thống:** Bắt đầu bước sang Sprint 3 - module Chapter (DTOs, Repository, MinIO, Redis Cache-Aside).

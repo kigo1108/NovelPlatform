@@ -16,7 +16,7 @@ public class JwtProvider : IJwtProvider
     {
         _configuration = configuration;
     }
-    public string Generate(User user, IEnumerable<string> permissions)
+    public string Generate(User user, IEnumerable<string> permissions, IEnumerable<string> roles)
     {
         var secretKey = _configuration["Jwt:Secret"];
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes (secretKey!));
@@ -32,6 +32,10 @@ public class JwtProvider : IJwtProvider
         foreach (var permission in permissions)
         {
             claims.Add(new Claim("permissions", permission));
+        }
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
         }
         var token = new JwtSecurityToken(
             issuer: _configuration["Jwt:Issuer"],
