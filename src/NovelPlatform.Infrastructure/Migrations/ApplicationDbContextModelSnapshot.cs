@@ -436,6 +436,41 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.UserPermission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("PermissionKey")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserPermissions");
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.UserProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -689,6 +724,17 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.UserPermission", b =>
+                {
+                    b.HasOne("NovelPlatform.Domain.Entities.User", "User")
+                        .WithMany("UserPermissions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.UserProfile", b =>
                 {
                     b.HasOne("NovelPlatform.Domain.Entities.FileStorage", "AvatarFile")
@@ -766,6 +812,8 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Navigation("Profile");
 
                     b.Navigation("UploadedNovels");
+
+                    b.Navigation("UserPermissions");
 
                     b.Navigation("UserRoles");
                 });

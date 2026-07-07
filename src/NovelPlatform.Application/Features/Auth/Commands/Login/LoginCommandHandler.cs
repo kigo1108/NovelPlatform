@@ -29,7 +29,8 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, Result<string>>
             return Result<string>.Fail(new Error(ErrorCode.UsernameOrPasswordIncorrect, "Tên đăng nhập hoặc mật khẩu không đúng"));
         }
         var permissions = await _userRepo.GetPermissionsAsync(user.Id, ct);
-        var jwt = _jwtProvider.Generate(user, permissions);
+        var roles = await _userRepo.GetRolesAsync(user.Id, ct);
+        var jwt = _jwtProvider.Generate(user, permissions, roles);
         return Result<string>.Ok(jwt);
     }
 }

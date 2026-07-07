@@ -79,8 +79,8 @@ namespace NovelPlatform.API.Controllers
         /// [Admin Only] Duyệt hoặc Từ chối truyện
         /// </summary>
         [HttpPatch("{id}/approve")]
-        [Authorize]
-        [SwaggerOperation(Summary = "[Admin] Duyệt tiểu thuyết", Description = "Yêu cầu quyền Admin. Cập nhật trạng thái duyệt của truyện.")]
+        [Authorize(Policy = "CanApproveNovel")]
+        [SwaggerOperation(Summary = "[Admin] Duyệt tiểu thuyết", Description = "Yêu cầu quyền 'novel.approve'. Cập nhật trạng thái duyệt của truyện.")]
         public async Task<IActionResult> ApproveNovel(Guid id, [FromBody] ApproveNovelCommand command)
         {
             command = command with { Id = id };

@@ -27,11 +27,26 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
 
         public async Task<List<string>> GetPermissionsAsync(Guid userId, CancellationToken ct = default)
         {
-            return await _context.UserRoles
+            var rolePermissions = _context.UserRoles
                 .Where(ur => ur.UserId == userId)
                 .SelectMany(ur => ur.Role.RolePermissions)
-                .Select(rp => rp.PermissionKey)
+                .Select(rp => rp.PermissionKey);
+
+            var userPermissions = _context.UserPermissions
+                .Where(up => up.UserId == userId)
+                .Select(up => up.PermissionKey);
+
+            return await rolePermissions
+                .Union(userPermissions)
                 .Distinct()
+                .ToListAsync(ct);
+        }
+
+        public async Task<List<string>> GetRolesAsync(Guid userId, CancellationToken ct = default)
+        {
+            return await _context.UserRoles
+                .Where(ur => ur.UserId == userId)
+                .Select(ur => ur.Role.Name)
                 .ToListAsync(ct);
         }
 

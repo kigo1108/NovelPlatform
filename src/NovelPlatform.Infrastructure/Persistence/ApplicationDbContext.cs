@@ -27,6 +27,7 @@ namespace NovelPlatform.Infrastructure.Persistence
         public DbSet<Role> Roles => Set<Role>();
         public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
         public DbSet<UserRole> UserRoles => Set<UserRole>();
+        public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
         public DbSet<Author> Authors => Set<Author>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

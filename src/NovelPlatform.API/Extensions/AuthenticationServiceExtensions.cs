@@ -1,7 +1,10 @@
+using Amazon.Auth.AccessControlPolicy;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using NovelPlatform.Infrastructure.Authorization;
 using System.Text;
 
 namespace NovelPlatform.API.Extensions
@@ -10,7 +13,7 @@ namespace NovelPlatform.API.Extensions
     {
         public static IServiceCollection AddCustomAuthentication(this IServiceCollection services, IConfiguration configuration)
         {
-            var jwtSecret = configuration["Jwt:Secret"] ?? "Day_La_Mot_Chuoi_Bi_Mat_Dai_Va_An_Toan_Hon_Nhe_32_Ky_Tu";
+            var jwtSecret = configuration["Jwt:Secret"] ?? "***REMOVED***";
             
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -21,10 +24,26 @@ namespace NovelPlatform.API.Extensions
                         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
                         ValidateIssuer = false, // True nếu bạn có Issuer thật
                         ValidateAudience = false,
-                        ClockSkew = System.TimeSpan.Zero
+                        ClockSkew = System.TimeSpan.Zero,
+                        RoleClaimType = System.Security.Claims.ClaimTypes.Role
                     };
                 });
+            services.AddAuthorization(options =>
+            {
+                // Role-based policy dự phòng (nếu muốn dùng theo Role)                                         
+                options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
 
+                // Permission-based policies                                                                    
+                options.AddPolicy("CanApproveNovel", policy =>
+                    policy.Requirements.Add(new PermissionRequirement("novel.approve")));
+                options.AddPolicy("CanApproveAuthor", policy =>
+                    policy.Requirements.Add(new PermissionRequirement("author.approve")));
+                options.AddPolicy("CanManageNovel", policy =>
+                    policy.Requirements.Add(new PermissionRequirement("novel.manage")));
+                options.AddPolicy("CanManageUser", policy =>
+                    policy.Requirements.Add(new PermissionRequirement("user.manage")));                          
+                });
+            services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
             return services;
         }
     }
