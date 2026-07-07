@@ -18,6 +18,7 @@
 - [x] Refactor: Phân quyền Ownership - Update/Delete Author check `CreatedBy` + `HasPermission`, Update/Delete Novel check `UploaderId`.
 
 - [x] Task T2.9 - [Auth] Triển khai RBAC (Permission-based) hoàn chỉnh: UserPermission entity, JwtProvider add Roles, Custom PermissionAuthorizationHandler.
+- [x] Task T2.10 - [Auth] Quản lý Role & Permission (Admin): CRUD Role, gán/gỡ Permission cho Role, gán/gỡ Role và Permission cho User.
 
 ## Trạng thái các API Endpoints
 
@@ -28,6 +29,22 @@
 ### User Service
 - `✅` `GET /api/v1/users/{id}/profile` (T2.4)
 - `✅` `PUT /api/v1/users/me/profile` (T2.4) - Đã vá lỗi IDOR & DbUpdateConcurrencyException
+- `✅` `GET /api/v1/users/{id}/roles` (T2.10) - Admin xem Role của User
+- `✅` `POST /api/v1/users/{id}/roles` (T2.10) - Admin gán Role cho User
+- `✅` `DELETE /api/v1/users/{id}/roles/{roleId}` (T2.10) - Admin gỡ Role khỏi User
+- `✅` `GET /api/v1/users/{id}/permissions` (T2.10) - Admin xem Permission của User
+- `✅` `POST /api/v1/users/{id}/permissions` (T2.10) - Admin gán Permission cho User
+- `✅` `DELETE /api/v1/users/{id}/permissions/{permissionKey}` (T2.10) - Admin gỡ Permission khỏi User
+
+### Roles & Permissions Service (T2.10)
+- `✅` `GET /api/v1/roles` - Danh sách Role
+- `✅` `POST /api/v1/roles` - Tạo Role mới
+- `✅` `PUT /api/v1/roles/{id}` - Cập nhật Role
+- `✅` `DELETE /api/v1/roles/{id}` - Xoá Role
+- `✅` `GET /api/v1/roles/permissions` - Danh sách toàn bộ Permission hệ thống
+- `✅` `GET /api/v1/roles/{id}/permissions` - Xem Permission của Role
+- `✅` `POST /api/v1/roles/{id}/permissions` - Gán Permission cho Role
+- `✅` `DELETE /api/v1/roles/{id}/permissions/{permissionKey}` - Gỡ Permission khỏi Role
 
 ### File Service
 - `✅` `POST /api/v1/files/upload` (T2.5)
@@ -54,9 +71,9 @@
 - `✅` `GET /api/v1/authors/{id}` (T2.7.1) - Chi tiết tác giả
 
 ## Đang làm (Dừng ở đây)
-- Task hiện tại: Đã hoàn tất cấu hình RBAC (Sprint 2 - T2.9).
-- Vấn đề gặp phải: Chờ Lập trình viên chạy lệnh Migration để tạo bảng UserPermission, sau đó tự Seed data bằng SQL.
+- Task hiện tại: Hoàn tất Admin API quản lý Role & Permission (T2.10).
+- Vấn đề gặp phải: Chờ Lập trình viên chạy Migration.
 
 ## Bước tiếp theo (Next Steps)
-1. **Lập trình viên:** Chạy lệnh add migration cho `UserPermission` và update DB. Seed roles, permissions.
+1. **Lập trình viên:** Chạy lệnh add migration (nếu có thay đổi DB) hoặc update DB và Seed data bằng SQL.
 2. **Hệ thống:** Bắt đầu bước sang Sprint 3 - module Chapter (DTOs, Repository, MinIO, Redis Cache-Aside).

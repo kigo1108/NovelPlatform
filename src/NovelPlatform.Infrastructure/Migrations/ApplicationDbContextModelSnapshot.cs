@@ -367,9 +367,6 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<Guid?>("PermissionId")
-                        .HasColumnType("char(36)");
-
                     b.Property<string>("PermissionKey")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -385,8 +382,6 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("PermissionId");
 
                     b.HasIndex("RoleId", "PermissionKey")
                         .IsUnique();
@@ -711,10 +706,6 @@ namespace NovelPlatform.Infrastructure.Migrations
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.RolePermission", b =>
                 {
-                    b.HasOne("NovelPlatform.Domain.Entities.Permission", null)
-                        .WithMany("RolePermissions")
-                        .HasForeignKey("PermissionId");
-
                     b.HasOne("NovelPlatform.Domain.Entities.Role", "Role")
                         .WithMany("RolePermissions")
                         .HasForeignKey("RoleId")
@@ -793,11 +784,6 @@ namespace NovelPlatform.Infrastructure.Migrations
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Author", b =>
                 {
                     b.Navigation("Novels");
-                });
-
-            modelBuilder.Entity("NovelPlatform.Domain.Entities.Permission", b =>
-                {
-                    b.Navigation("RolePermissions");
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Role", b =>

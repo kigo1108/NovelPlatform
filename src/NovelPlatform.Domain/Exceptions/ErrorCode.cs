@@ -69,5 +69,19 @@ namespace NovelPlatform.Domain.Exceptions
         // File
         [Description("File không tồn tại")]
         FileNotFound = 4001,
+
+        // Role & Permission Management
+        [Description("Tên Role đã tồn tại")]
+        RoleNameExists = 5001,
+        [Description("Role không tồn tại")]
+        RoleNotFound = 5002,
+        [Description("Permission không tồn tại")]
+        PermissionNotFound = 5003,
+        [Description("Role đã có Permission này")]
+        RoleAlreadyHasPermission = 5004,
+        [Description("User đã có Role này")]
+        UserAlreadyHasRole = 5005,
+        [Description("User đã có Permission này")]
+        UserAlreadyHasPermission = 5006,
     }
 }
