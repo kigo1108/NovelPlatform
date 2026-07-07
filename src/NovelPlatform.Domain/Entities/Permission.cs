@@ -22,7 +22,5 @@ namespace NovelPlatform.Domain.Entities
         /// <summary>Mô tả chi tiết về quyền này</summary>
         public string? Description { get; set; }
 
-        // Navigation
-        public ICollection<RolePermission> RolePermissions { get; set; } = new List<RolePermission>();
     }
 }
