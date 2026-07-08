@@ -68,6 +68,9 @@ namespace NovelPlatform.Infrastructure
             services.AddScoped<IRoleRepo, RoleRepository>();
             services.AddScoped<IPasswordHasher,PasswordHasher>();
             services.AddScoped<IJwtProvider, JwtProvider>();
+            services.AddScoped<IChapterRepo, ChapterRepository>();
+            services.AddScoped<ICacheService, RedisCacheService>();
+            services.AddScoped<IStorageService, MinIOService>();
             return services;
         }
     }

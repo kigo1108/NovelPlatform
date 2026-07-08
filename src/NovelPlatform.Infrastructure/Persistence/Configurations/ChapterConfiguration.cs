@@ -10,11 +10,21 @@ namespace NovelPlatform.Infrastructure.Persistence.Configurations
         {
             builder.ToTable("Chapters");
             builder.HasKey(e => e.Id);
+            
+            builder.Property(e => e.Title).IsRequired().HasMaxLength(255);
+            
+            builder.Property(e => e.Views).HasDefaultValue(0);
+            
+            builder.Property(e => e.WordCount).HasDefaultValue(0);
+            
+            builder.Property(e => e.Status)
+                .HasConversion<int>()
+                .HasDefaultValue(NovelPlatform.Domain.Enums.ChapterStatus.Draft);
 
             builder.Property(e => e.Price).HasPrecision(18, 2);
 
-            builder.HasOne<Novel>()
-                .WithMany()
+            builder.HasOne(e => e.Novel)
+                .WithMany(n => n.Chapters)
                 .HasForeignKey(e => e.NovelId)
                 .OnDelete(DeleteBehavior.Cascade);
         }

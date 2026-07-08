@@ -25,5 +25,7 @@ namespace NovelPlatform.Domain.Entities
         
         // Cờ kiểm duyệt của Admin (Mặc định tạo ra là chưa duyệt)
         public bool IsApproved { get; set; } = false;
+
+        public ICollection<Chapter> Chapters { get; set; } = new List<Chapter>();
     }
 }

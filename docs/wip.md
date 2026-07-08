@@ -70,10 +70,14 @@
 - `✅` `GET /api/v1/authors` (T2.7.1) - Danh sách tác giả (phân trang + tìm kiếm)
 - `✅` `GET /api/v1/authors/{id}` (T2.7.1) - Chi tiết tác giả
 
+### Chapter Service (Sprint 3)
+- `✅` `POST /api/v1/novels/{novelId}/chapters` (T3.1) - Tạo chương mới (Lưu MinIO)
+- `✅` `GET /api/v1/chapters/{chapterId}/content` (T3.2) - Đọc nội dung chương (Cache-Aside Redis + MinIO)
+
 ## Đang làm (Dừng ở đây)
-- Task hiện tại: Hoàn tất Admin API quản lý Role & Permission (T2.10).
-- Vấn đề gặp phải: Chờ Lập trình viên chạy Migration.
+- Task hiện tại: Đã hoàn tất bộ API cơ bản cho Module Chapter (Sprint 3). Lập trình viên tự viết/ôn tập code.
+- Vấn đề gặp phải: Chờ Lập trình viên kiểm tra lại qua Postman.
 
 ## Bước tiếp theo (Next Steps)
-1. **Lập trình viên:** Chạy lệnh add migration (nếu có thay đổi DB) hoặc update DB và Seed data bằng SQL.
-2. **Hệ thống:** Bắt đầu bước sang Sprint 3 - module Chapter (DTOs, Repository, MinIO, Redis Cache-Aside).
+1. **Lập trình viên:** Test thử API Create Chapter (Upload text lên MinIO) và Get Chapter (Lưu Cache Redis).
+2. **Hệ thống:** Nếu test thành công, sẽ chuyển sang làm API Đếm View (StringIncrementAsync) hoặc Chức năng Thanh toán chương.
