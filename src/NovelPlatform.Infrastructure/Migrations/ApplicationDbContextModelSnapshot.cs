@@ -88,15 +88,35 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("StorageUrl")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("char(36)");
 
                     b.Property<DateTime?>("UpdatedDate")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Views")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("WordCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.HasKey("Id");
 
@@ -646,11 +666,13 @@ namespace NovelPlatform.Infrastructure.Migrations
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Chapter", b =>
                 {
-                    b.HasOne("NovelPlatform.Domain.Entities.Novel", null)
-                        .WithMany()
+                    b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
+                        .WithMany("Chapters")
                         .HasForeignKey("NovelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Novel");
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.FileStorage", b =>
@@ -784,6 +806,11 @@ namespace NovelPlatform.Infrastructure.Migrations
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Author", b =>
                 {
                     b.Navigation("Novels");
+                });
+
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.Novel", b =>
+                {
+                    b.Navigation("Chapters");
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Role", b =>

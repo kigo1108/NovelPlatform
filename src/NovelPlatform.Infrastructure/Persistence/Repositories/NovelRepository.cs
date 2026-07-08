@@ -16,7 +16,10 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         public NovelRepository(ApplicationDbContext context) : base(context)
         {
         }
-
+        public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            return await _dbSet.AnyAsync(a => a.Id == id, cancellationToken);
+        }
         public async Task<(List<Novel> Items, int TotalCount)> GetNovelsPagingAsync(int pageNumber, int pageSize, Guid? authorId, NovelStatus? status,bool IsApproved, string? searchKeyword, CancellationToken ct = default)
         {
             var query = _context.Set<Novel>()

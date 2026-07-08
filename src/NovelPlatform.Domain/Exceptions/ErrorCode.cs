@@ -83,5 +83,13 @@ namespace NovelPlatform.Domain.Exceptions
         UserAlreadyHasRole = 5005,
         [Description("User đã có Permission này")]
         UserAlreadyHasPermission = 5006,
+
+        // Chapter
+        [Description("Chapter đã tồn tại trong truyện")]
+        ChapterNumberExists = 6001,
+        [Description("Bạn không có quyền thêm chương vào truyện này")]
+        CanAddChapter = 6002,
+        [Description("Chapter không tồn tại")]
+        chapterNotFound = 6003,
     }
 }

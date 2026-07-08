@@ -108,6 +108,22 @@ Dự án phát triển hệ thống Novel Platform được chia làm 3 giai đo
 
 ---
 
+### 📌 Sprint 5 (Dự kiến): Tương tác Người dùng & Cộng đồng
+**Mục tiêu của tuần (Sprint Goal):** Xây dựng các tính năng tương tác để giữ chân độc giả và phát triển cộng đồng.
+
+| Mã Task | Tên đầu việc (Backlog Tasks) | Trạng thái |
+| :--- | :--- | :--- |
+| **T5.1** | [Comment] Thiết kế Entity `Comment`, `CommentLike`, `CommentReply`. | ❌ Chưa làm |
+| **T5.2** | [Comment] Use Case: Đăng bình luận (áp dụng cho cả Truyện và từng Chương). | ❌ Chưa làm |
+| **T5.3** | [Comment] Use Case: Like/Unlike bình luận, Trả lời bình luận (Nested Comments). | ❌ Chưa làm |
+| **T5.4** | [Rating] Đánh giá truyện (1-5 sao) và review chi tiết. | ❌ Chưa làm |
+| **T5.5** | [Bookmark] Đánh dấu trang (Lưu chương đang đọc dở). | ❌ Chưa làm |
+
+**Sản phẩm đầu ra (Deliverables):**
+- Hệ thống có tính tương tác cao. Độc giả có thể thảo luận ngay dưới mỗi chương truyện.
+
+---
+
 ## 3. Quản lý rủi ro kỹ thuật (Technical Risks)
 
 | Rủi ro (Risk) | Mức độ | Khả năng xảy ra | Giải pháp dự phòng (Mitigation Plan) |
