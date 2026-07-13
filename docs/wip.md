@@ -19,6 +19,9 @@
 
 - [x] Task T2.9 - [Auth] Triển khai RBAC (Permission-based) hoàn chỉnh: UserPermission entity, JwtProvider add Roles, Custom PermissionAuthorizationHandler.
 - [x] Task T2.10 - [Auth] Quản lý Role & Permission (Admin): CRUD Role, gán/gỡ Permission cho Role, gán/gỡ Role và Permission cho User.
+- [x] Bugfix (Chapter): Tối ưu hóa thuật toán Regex trong `BulkUploadEpubCommandHandler` để tự động gộp các file HTML trong EPUB và chém nhỏ lại, đồng thời tự động nhận diện và loại bỏ phần Mục lục (TOC) và Giới thiệu bằng điều kiện lọc độ dài `> 200` ký tự.
+- [x] DevOps (Local): Tự động tải, cài đặt và chạy ngầm máy chủ MinIO trên Windows. Tự động dùng `mc.exe` (MinIO Client) để đổi Access Policy của bucket `novelplatform` sang Public (Download).
+- [x] DevOps (Local): Tự động tải, giải nén và chạy ngầm máy chủ Redis 5.0 (port 6379) trên Windows để phục vụ tính năng Cache và đếm View.
 
 ## Trạng thái các API Endpoints
 
@@ -63,21 +66,26 @@
 - `✅` `PATCH /api/v1/novels/{id}/approve` (T2.6.1) - Admin duyệt truyện (RBAC: CanApproveNovel)
 
 ### Author Service
+- `✅` `POST /api/v1/authors/me/register` (T2.7.3) - Tự đăng ký làm tác giả (Lấy thông tin từ Profile)
 - `✅` `POST /api/v1/authors` (T2.7) - Tạo tác giả (kiểm tra Avatar file)
 - `✅` `PUT /api/v1/authors/{id}` (T2.7) - Cập nhật tác giả (Ownership + tối ưu DB query)
-- `✅` `DELETE /api/v1/authors/{id}` (T2.7) - Xoá mềm tác giả (Ownership)
-- `✅` `PATCH /api/v1/authors/{id}/approve` (T2.7) - Duyệt/Từ chối tác giả (RBAC: CanApproveAuthor)
+- `DELETE /api/v1/authors/{id}` (T2.7) - Xoá mềm tác giả (Ownership)
+- `PATCH /api/v1/authors/{id}/approve` (T2.7) - Duyệt/Từ chối tác giả (RBAC: CanApproveAuthor)
 - `✅` `GET /api/v1/authors` (T2.7.1) - Danh sách tác giả (phân trang + tìm kiếm)
 - `✅` `GET /api/v1/authors/{id}` (T2.7.1) - Chi tiết tác giả
 
 ### Chapter Service (Sprint 3)
-- `✅` `POST /api/v1/novels/{novelId}/chapters` (T3.1) - Tạo chương mới (Lưu MinIO)
-- `✅` `GET /api/v1/chapters/{chapterId}/content` (T3.2) - Đọc nội dung chương (Cache-Aside Redis + MinIO)
+- `✅` `POST /api/v1/novels/{id}/chapters` (T2.8) - Tạo chương mới (Nhập chữ)
+- `✅` `POST /api/v1/novels/{id}/chapters/upload` (T2.8) - Tạo chương mới (Upload file txt)
+- `✅` `POST /api/v1/novels/{id}/chapters/upload-epub-bulk` (T2.8.1) - Đăng chương hàng loạt bằng EPUB
+- `✅` `GET /api/v1/novels/{id}/chapters` - Lấy danh sách chương (Phân trang)
+- `✅` `GET /api/v1/novels/{id}/chapters/{chapterId}` - Lấy thông tin chi tiết chương
+- `✅` `GET /api/v1/chapters/{chapterId}/content` - Đọc nội dung chương (Redis Cache + Đếm View)
 
 ## Đang làm (Dừng ở đây)
-- Task hiện tại: Đã hoàn tất bộ API cơ bản cho Module Chapter (Sprint 3). Lập trình viên tự viết/ôn tập code.
-- Vấn đề gặp phải: Chờ Lập trình viên kiểm tra lại qua Postman.
+- Task hiện tại: Lên kế hoạch cho Sprint 4 (Ví tiền, Giao dịch, và Thanh toán chương VIP).
+- Vấn đề gặp phải: Chờ Lập trình viên khởi động Sprint mới.
 
 ## Bước tiếp theo (Next Steps)
-1. **Lập trình viên:** Test thử API Create Chapter (Upload text lên MinIO) và Get Chapter (Lưu Cache Redis).
-2. **Hệ thống:** Nếu test thành công, sẽ chuyển sang làm API Đếm View (StringIncrementAsync) hoặc Chức năng Thanh toán chương.
+1. **Hệ thống:** Phân tích và tạo các Entities liên quan đến UserWallet, WalletTransaction, ChapterPurchase.
+2. **Lập trình viên:** Chuẩn bị tinh thần thiết kế kiến trúc xử lý Concurrency (chống lỗi 2 request trừ tiền cùng lúc) và tích hợp cổng thanh toán VNPay.

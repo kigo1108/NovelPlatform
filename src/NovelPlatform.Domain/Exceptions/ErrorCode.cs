@@ -65,6 +65,8 @@ namespace NovelPlatform.Domain.Exceptions
         AuthorNotFound = 3103,
         [Description("Bạn không có quyền sửa tác giả này")]
         CantEditAuthor = 3104,
+        [Description("Tên tác giả hoặc hồ sơ tác giả đã tồn tại")]
+        AuthorNameExists = 3105,
 
         // File
         [Description("File không tồn tại")]

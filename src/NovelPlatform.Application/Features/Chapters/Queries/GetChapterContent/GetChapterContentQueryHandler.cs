@@ -35,6 +35,10 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
             var content = await _storageService.GetContentAsync(chapter.StorageUrl);
             await _cacheService.SetAsync(cacheKey, content, TimeSpan.FromHours(2));
 
+            var key = $"chapter:views:{request.ChapterId}";
+            _cacheService.IncrementAsync(key);
+
+
             return Result<string>.Ok(content);
         }
     }
