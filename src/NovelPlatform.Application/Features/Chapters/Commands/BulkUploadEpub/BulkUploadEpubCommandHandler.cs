@@ -38,6 +38,8 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.BulkUploadEpub
             var novel = await _novelRepo.GetNovelWithDetailsAsync(request.NovelId, ct);
             if (novel == null) return Result<int>.Fail(new Error(ErrorCode.NovelNotFound, "Không tìm thấy truyện"));
             
+            if (!novel.IsApproved) return Result<int>.Fail(new Error(ErrorCode.CanAddChapter, "Truyện chưa được Admin duyệt, bạn không thể thêm chương!"));
+            
             var currentUserId = _currentUserContext.UserId;
             if (novel.UploaderId != currentUserId) return Result<int>.Fail(new Error(ErrorCode.CanAddChapter, "Bạn không có quyền thêm chương vào truyện này"));
             EpubBook book = null;
