@@ -35,10 +35,15 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.CreateChapter
         {
             var novel = await _novelRepo.GetNovelWithDetailsAsync(request.NovelId, ct);
             if (novel == null) return Result<ChapterDto>.Fail(new Error(ErrorCode.NovelNotFound, "không tìm thấy truyện"));
+            
+            if (!novel.IsApproved) return Result<ChapterDto>.Fail(new Error(ErrorCode.CanAddChapter, "Truyện chưa được Admin duyệt, bạn không thể thêm chương!"));
+            
             var currentUserId = _currentUserContext.UserId;
             if (novel.UploaderId != currentUserId) return Result<ChapterDto>.Fail(new Error(ErrorCode.CanAddChapter, "Bạn không có quyền thêm chương vào truyện này"));
+            
             var chapterNumberExists = await _chapterRepo.IsChapterNumberExistsAsync(request.NovelId, request.ChapterNumber);
-            if (!chapterNumberExists) return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNumberExists, "Truyện đã tồn tại chapter này r"));
+            if (chapterNumberExists) return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNumberExists, "Truyện đã tồn tại chapter này r"));
+            
             var wordCount = request.Content.Length;
             var newChapter = new Chapter
             {
@@ -47,9 +52,11 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.CreateChapter
                 ChapterNumber = request.ChapterNumber,
                 WordCount = wordCount
             };
+            
             var objectName = $"chapters/{request.NovelId}/{newChapter.Id}.txt";
             var storageUrl = await _storageService.UploadContentAsync(objectName, request.Content);
             newChapter.StorageUrl = storageUrl;
+            
             await _chapterRepo.AddAsync(newChapter,ct);
             await _chapterRepo.SaveChangesAsync(ct);
             return Result<ChapterDto>.Ok(ChapterDto.MapToDto(newChapter));
