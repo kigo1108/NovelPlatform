@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.Application.Features.Authors.Commands.ApproveAuthor;
 using NovelPlatform.Application.Features.Authors.Commands.CreateAuthor;
+using NovelPlatform.Application.Features.Authors.Commands.RegisterAsAuthor;
 using NovelPlatform.Application.Features.Authors.Commands.DeleteAuthor;
 using NovelPlatform.Application.Features.Authors.Commands.UpdateAuthor;
 using NovelPlatform.Application.Features.Authors.Queries.GetAuthorById;
@@ -48,6 +49,16 @@ namespace NovelPlatform.API.Controllers
         {
             var result = await _mediator.Send(command);
             if (result.IsSuccess) return CreatedAtAction(nameof(GetAuthor), new { id = result.Data!.Id }, result.Data);
+            return BadRequest(result.Error);
+        }
+
+        [HttpPost("me/register")]
+        [Authorize]
+        [SwaggerOperation(Summary = "Tự đăng ký làm tác giả", Description = "Yêu cầu đăng nhập. Tự động lấy thông tin từ Profile (Tên, Avatar) để tạo hồ sơ tác giả (Status = Pending).")]
+        public async Task<IActionResult> RegisterAsAuthor([FromBody] RegisterAsAuthorCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (result.IsSuccess) return Ok(result.Data);
             return BadRequest(result.Error);
         }
 

@@ -1,5 +1,7 @@
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
+using NovelPlatform.Domain.Enums;
+using System.Security.Cryptography.X509Certificates;
 
 namespace NovelPlatform.Domain.Repositories
 {
@@ -7,5 +9,7 @@ namespace NovelPlatform.Domain.Repositories
     {
         Task<bool> IsChapterNumberExistsAsync(Guid novelId, int chapterNumber, CancellationToken ct = default);
         Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
+        Task<int> GetMaxChapterNumber(Guid novelId, CancellationToken cancellationToken = default);
+        Task<(List<Chapter> Items, int Total)> GetPageAsync(Guid novelId, string? keyword, int page,int pageSize, ChapterStatus? status, CancellationToken cancellationToken = default);
     }
 }
