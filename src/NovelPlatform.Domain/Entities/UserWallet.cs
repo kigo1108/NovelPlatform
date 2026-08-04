@@ -7,6 +7,6 @@ namespace NovelPlatform.Domain.Entities
     {
         public Guid UserId { get; set; }
         public decimal Balance { get; set; } = 0;
-        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+        public DateTime RowVersion { get; set; }
     }
 }

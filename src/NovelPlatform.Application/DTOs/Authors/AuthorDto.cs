@@ -1,4 +1,3 @@
-using System;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Enums;
 

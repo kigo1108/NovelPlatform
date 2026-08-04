@@ -1,5 +1,4 @@
 using NovelPlatform.Domain.Entities;
-using System;
 
 namespace NovelPlatform.Application.DTOs.Roles
 {

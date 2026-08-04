@@ -1,14 +1,12 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NovelPlatform.API.Models.Chapters;
 using NovelPlatform.Application.Features.Chapters.Commands.BulkUploadEpub;
 using NovelPlatform.Application.Features.Chapters.Commands.CreateChapter;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChapterById;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChaptersByNovel;
-using NovelPlatform.API.Models.Chapters;
-using System;
-using System.Threading.Tasks;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace NovelPlatform.API.Controllers

@@ -1,14 +1,7 @@
+using NovelPlatform.API.Extensions;
+using NovelPlatform.API.Middlewares;
 using NovelPlatform.Application;
 using NovelPlatform.Infrastructure;
-using NovelPlatform.API.Middlewares;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
-using System.Text;
-
-using NovelPlatform.API.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 

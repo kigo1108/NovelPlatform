@@ -125,6 +125,28 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.ToTable("Chapters", (string)null);
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.ChapterPurchase", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("ChapterId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("PurchasedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("UserId", "ChapterId");
+
+                    b.HasIndex("ChapterId");
+
+                    b.ToTable("ChapterPurchases", (string)null);
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.FileStorage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -588,11 +610,10 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<byte[]>("RowVersion")
+                    b.Property<DateTime>("RowVersion")
                         .IsConcurrencyToken()
-                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("longblob");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("char(36)");
@@ -673,6 +694,25 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Novel");
+                });
+
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.ChapterPurchase", b =>
+                {
+                    b.HasOne("NovelPlatform.Domain.Entities.Chapter", "Chapter")
+                        .WithMany()
+                        .HasForeignKey("ChapterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NovelPlatform.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chapter");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.FileStorage", b =>

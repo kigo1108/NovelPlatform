@@ -1,11 +1,5 @@
-using System;
-using System.IO;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using Swashbuckle.AspNetCore.Annotations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.Application.Features.Files.Commands.DeleteFile;
 using NovelPlatform.Application.Features.Files.Commands.UploadFile;
@@ -13,6 +7,8 @@ using NovelPlatform.Application.Features.Files.Queries.DownloadFile;
 using NovelPlatform.Application.Features.Files.Queries.GetFile;
 using NovelPlatform.Application.Features.Files.Queries.GetFiles;
 using NovelPlatform.Domain.Enums;
+using Swashbuckle.AspNetCore.Annotations;
+using System.Security.Claims;
 
 namespace NovelPlatform.API.Controllers
 {
@@ -31,33 +27,6 @@ namespace NovelPlatform.API.Controllers
         [HttpPost("upload")]
         [Authorize]
         [RequestSizeLimit(10 * 1024 * 1024)] // Giới hạn 10MB
-        public async Task<IActionResult> UploadFile(IFormFile file, [FromForm] FileCategory category)
-        {
-            if (file == null || file.Length == 0)
-                return BadRequest("File không hợp lệ");
-
-            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            Guid? userId = null;
-            if (Guid.TryParse(userIdString, out var parsedUserId))
-                userId = parsedUserId;
-
-            using var stream = file.OpenReadStream();
-            var command = new UploadFileCommand(
-                FileStream: stream,
-                FileName: file.FileName,
-                ContentType: file.ContentType,
-                Length: file.Length,
-                Category: category,
-                UploadedById: userId
-            );
-
-            var result = await _mediator.Send(command);
-
-            if (result.IsSuccess)
-                return Ok(result);
-
-            return BadRequest(result);
-        }
 
         [HttpGet]
         [SwaggerOperation(Summary = "Lấy danh sách tệp tin", Description = "Lấy danh sách các tệp tin đã upload kèm phân trang.")]

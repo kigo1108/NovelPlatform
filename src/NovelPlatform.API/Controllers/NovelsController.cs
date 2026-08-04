@@ -7,8 +7,6 @@ using NovelPlatform.Application.Features.Novels.Commands.DeleteNovel;
 using NovelPlatform.Application.Features.Novels.Commands.UpdateNovel;
 using NovelPlatform.Application.Features.Novels.Queries.GetNovelById;
 using NovelPlatform.Application.Features.Novels.Queries.GetNovels;
-using System;
-using System.Threading.Tasks;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace NovelPlatform.API.Controllers

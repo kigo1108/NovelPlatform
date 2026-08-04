@@ -1,15 +1,10 @@
 using MediatR;
-using MediatR.Wrappers;
 using NovelPlatform.Application.DTOs.Chapters;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
-using System;
-using System.Data;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace NovelPlatform.Application.Features.Chapters.Commands.CreateChapter
 {
@@ -43,13 +38,16 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.CreateChapter
             
             var chapterNumberExists = await _chapterRepo.IsChapterNumberExistsAsync(request.NovelId, request.ChapterNumber);
             if (chapterNumberExists) return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNumberExists, "Truyện đã tồn tại chapter này r"));
-            
+
+            if (request.price < 0) return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNotBeNegative, "Giá chương truyện không được âm"));
+                
             var wordCount = request.Content.Length;
             var newChapter = new Chapter
             {
                 NovelId = request.NovelId,
                 Title = request.Title,
                 ChapterNumber = request.ChapterNumber,
+                Price = request.price,
                 WordCount = wordCount
             };
             

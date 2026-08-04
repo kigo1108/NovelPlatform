@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.Application.Features.Auth.Commands.Login;
 using NovelPlatform.Application.Features.Auth.Commands.Register;
-using System.Threading.Tasks;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace NovelPlatform.API.Controllers

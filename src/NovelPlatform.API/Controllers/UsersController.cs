@@ -1,17 +1,15 @@
-using System;
-using System.Threading.Tasks;
-using Swashbuckle.AspNetCore.Annotations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile;
-using NovelPlatform.Application.Features.Users.Queries.GetUserProfile;
 using NovelPlatform.Application.Features.Roles.Commands.AssignPermissionToUser;
 using NovelPlatform.Application.Features.Roles.Commands.AssignRoleToUser;
 using NovelPlatform.Application.Features.Roles.Commands.RemovePermissionFromUser;
 using NovelPlatform.Application.Features.Roles.Commands.RemoveRoleFromUser;
 using NovelPlatform.Application.Features.Roles.Queries.GetUserPermissions;
 using NovelPlatform.Application.Features.Roles.Queries.GetUserRoles;
+using NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile;
+using NovelPlatform.Application.Features.Users.Queries.GetUserProfile;
+using Swashbuckle.AspNetCore.Annotations;
 using System.Security.Claims;
 
 namespace NovelPlatform.API.Controllers
