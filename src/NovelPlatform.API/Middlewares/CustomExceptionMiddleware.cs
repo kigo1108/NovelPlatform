@@ -1,10 +1,6 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using NovelPlatform.Domain.Exceptions;
-using System;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace NovelPlatform.API.Middlewares
 {

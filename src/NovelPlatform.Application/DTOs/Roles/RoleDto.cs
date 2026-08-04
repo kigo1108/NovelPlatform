@@ -1,7 +1,4 @@
 using NovelPlatform.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace NovelPlatform.Application.DTOs.Roles
 {

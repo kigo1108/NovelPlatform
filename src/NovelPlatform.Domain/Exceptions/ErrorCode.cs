@@ -93,5 +93,22 @@ namespace NovelPlatform.Domain.Exceptions
         CanAddChapter = 6002,
         [Description("Chapter không tồn tại")]
         chapterNotFound = 6003,
+        [Description("Bạn đã mua chương này rồi")]
+        ChapterAlreadyPurchased = 6004,
+        [Description("Chương này yêu cầu thanh toán để đọc")]
+        ChapterRequiresPurchase = 6005,
+        [Description("Chữ ký thanh toán không hợp lệ")]
+        InvalidPaymentSignature = 6006,
+        [Description("Chương này miễn phí")]
+        ChapterFree = 6007,
+        [Description("Giá tiền không được âm")]
+        ChapterNotBeNegative =6008,
+
+        // Wallet
+        [Description("Ví không tồn tại")]
+        WalletNotFound = 7001,
+        [Description("Số dư trong ví không đủ")]
+        InsufficientWalletBalance = 7002,
+        
     }
 }

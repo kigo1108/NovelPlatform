@@ -1,6 +1,5 @@
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Enums;
-using System;
 
 namespace NovelPlatform.Application.DTOs.Chapters
 {

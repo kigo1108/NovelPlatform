@@ -1,8 +1,5 @@
-using Amazon.Auth.AccessControlPolicy;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using NovelPlatform.Infrastructure.Authorization;
 using System.Text;

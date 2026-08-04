@@ -1,0 +1,80 @@
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using NovelPlatform.Application.Features.Wallets.Commands.TopUpWallet;
+using NovelPlatform.Application.Features.Wallets.Commands.VNPayIpn;
+using Swashbuckle.AspNetCore.Annotations;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace NovelPlatform.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    [Tags("5. Thanh toán (Payments)")]
+    public class PaymentsController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public PaymentsController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        public class TopUpRequest
+        {
+            public decimal Amount { get; set; }
+        }
+
+        [HttpPost("vnpay/topup")]
+        [SwaggerOperation(Summary = "Tạo link nạp tiền VNPay", Description = "Yêu cầu đăng nhập. Trả về một URL VNPay để redirect người dùng sang trang thanh toán.")]
+        public async Task<IActionResult> TopUp([FromBody] TopUpRequest request)
+        {
+            // Lấy IP của người dùng để gửi cho VNPay
+            var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+            
+            var command = new TopUpCommand(request.Amount, ipAddress);
+            var result = await _mediator.Send(command);
+
+            if (!result.IsSuccess)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+
+        [HttpGet("vnpay/ipn")]
+        [SwaggerOperation(Summary = "VNPay IPN Webhook", Description = "API này dành cho Server VNPay gọi ngầm để cộng tiền (KHÔNG CẦN TOKEN).")]
+        public async Task<IActionResult> VNPayIpn()
+        {
+            // Lấy toàn bộ tham số trên URL mà VNPay ném về và biến thành Dictionary
+            var vnpayData = new Dictionary<string, string>();
+            foreach (var key in Request.Query.Keys)
+            {
+                vnpayData[key] = Request.Query[key].ToString();
+            }
+
+            var command = new VNPayIpnCommand(vnpayData);
+            var result = await _mediator.Send(command);
+
+            // Dù thành công hay thất bại (như sai chữ ký), ta vẫn phải báo trạng thái cho VNPay
+            // Tuy nhiên, nếu là giao dịch lỗi, VNPay thường yêu cầu trả về mã lỗi cụ thể của họ.
+            // Để đơn giản, ở đây ta cứ trả về status 200 kèm message để VNPay biết ta đã nhận được.
+            if (!result.IsSuccess)
+            {
+                return Ok(new { RspCode = "99", Message = "Error processing IPN" });
+            }
+
+            return Ok(new { RspCode = "00", Message = "Confirm Success" });
+        }
+        
+        [HttpGet("vnpay/return")]
+        [SwaggerOperation(Summary = "VNPay Return URL", Description = "URL này dùng để chuyển hướng trình duyệt của User về sau khi thanh toán.")]
+        public IActionResult VNPayReturn()
+        {
+            // Đây là trang mà người dùng nhìn thấy sau khi quẹt thẻ xong.
+            // Thông thường ta sẽ redirect họ về Web Frontend (Vue/React) kèm tham số thành công/thất bại.
+            return Ok("Giao dịch đã hoàn tất. Bạn có thể đóng tab này và quay lại ứng dụng.");
+        }
+    }
+}

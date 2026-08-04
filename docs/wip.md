@@ -1,15 +1,3 @@
-# Work-in-Progress (WIP)
-
-## Đã hoàn thành (Completed)
-- [x] Task T2.3 - [Auth] Use Cases: Register/Login.
-- [x] Task T2.4 - [User] Use Cases: Get User Profile, Update Profile.
-- [x] Task T2.5 - [File] Use Cases: Upload, Download, Get, Delete FileStorage.
-- [x] Task T2.6 - [Novel] Use Cases: CRUD Novel (Create, Update, Delete, Get List, Get By Id).
-- [x] Task T2.6.2 - [Novel] FluentValidation: CreateNovelCommandValidator, UpdateNovelCommandValidator, ApproveNovelCommandValidator.
-- [x] Task T2.7 - [Author] Use Cases: Create, Update, Delete, Approve Author (Commands hoàn chỉnh).
-- [x] Task T2.7.2 - [Author] FluentValidation: CreateAuthor, UpdateAuthor, DeleteAuthor, ApproveAuthor (chặn Status = Pending).
-- [x] Task T2.8 - [Controller] Tạo AuthorsController đầy đủ CRUD + Approve.
-- [x] Refactor: Soft Delete - Bỏ Interceptor, chuyển sang explicit `IsDeleted = true` trong Handler.
 - [x] Refactor: FullAuditEntity - Đổi `CreatedBy`/`UpdatedBy` từ `string` sang `Guid?`.
 - [x] Refactor: ICurrentUserContext - Đổi `UserId` từ `string?` sang `Guid?`, loại bỏ `Guid.Parse()` rải rác.
 - [x] Refactor: NovelDto - Bổ sung `Type`, `IsApproved`, `UploaderId`, `UploaderName`.
@@ -76,6 +64,85 @@
 
 ### Chapter Service (Sprint 3)
 - `✅` `POST /api/v1/novels/{id}/chapters` (T2.8) - Tạo chương mới (Nhập chữ)
+# Work-in-Progress (WIP)
+
+## Đã hoàn thành (Completed)
+- [x] Task T2.3 - [Auth] Use Cases: Register/Login.
+- [x] Task T2.4 - [User] Use Cases: Get User Profile, Update Profile.
+- [x] Task T2.5 - [File] Use Cases: Upload, Download, Get, Delete FileStorage.
+- [x] Task T2.6 - [Novel] Use Cases: CRUD Novel (Create, Update, Delete, Get List, Get By Id).
+- [x] Task T2.6.2 - [Novel] FluentValidation: CreateNovelCommandValidator, UpdateNovelCommandValidator, ApproveNovelCommandValidator.
+- [x] Task T2.7 - [Author] Use Cases: Create, Update, Delete, Approve Author (Commands hoàn chỉnh).
+- [x] Task T2.7.2 - [Author] FluentValidation: CreateAuthor, UpdateAuthor, DeleteAuthor, ApproveAuthor (chặn Status = Pending).
+- [x] Task T2.8 - [Controller] Tạo AuthorsController đầy đủ CRUD + Approve.
+- [x] Refactor: Soft Delete - Bỏ Interceptor, chuyển sang explicit `IsDeleted = true` trong Handler.
+- [x] Refactor: FullAuditEntity - Đổi `CreatedBy`/`UpdatedBy` từ `string` sang `Guid?`.
+- [x] Refactor: ICurrentUserContext - Đổi `UserId` từ `string?` sang `Guid?`, loại bỏ `Guid.Parse()` rải rác.
+- [x] Refactor: NovelDto - Bổ sung `Type`, `IsApproved`, `UploaderId`, `UploaderName`.
+- [x] Refactor: ErrorCode - Bổ sung `AuthorNameExists`, `InvalidAuthorStatus`, `CantEditAuthor`.
+- [x] Refactor: Tối ưu DB Query - Bỏ qua query nếu CoverFileId/AuthorId không đổi (UpdateNovel, UpdateAuthor).
+- [x] Refactor: Phân quyền Ownership - Update/Delete Author check `CreatedBy` + `HasPermission`, Update/Delete Novel check `UploaderId`.
+
+- [x] Task T2.9 - [Auth] Triển khai RBAC (Permission-based) hoàn chỉnh: UserPermission entity, JwtProvider add Roles, Custom PermissionAuthorizationHandler.
+- [x] Task T2.10 - [Auth] Quản lý Role & Permission (Admin): CRUD Role, gán/gỡ Permission cho Role, gán/gỡ Role và Permission cho User.
+- [x] Bugfix (Chapter): Tối ưu hóa thuật toán Regex trong `BulkUploadEpubCommandHandler` để tự động gộp các file HTML trong EPUB và chém nhỏ lại, đồng thời tự động nhận diện và loại bỏ phần Mục lục (TOC) và Giới thiệu bằng điều kiện lọc độ dài `> 200` ký tự.
+- [x] DevOps (Local): Tự động tải, cài đặt và chạy ngầm máy chủ MinIO trên Windows. Tự động dùng `mc.exe` (MinIO Client) để đổi Access Policy của bucket `novelplatform` sang Public (Download).
+- [x] DevOps (Local): Tự động tải, giải nén và chạy ngầm máy chủ Redis 5.0 (port 6379) trên Windows để phục vụ tính năng Cache và đếm View.
+- [x] Hoàn tất test luồng thanh toán VNPay bằng Ngrok qua Swagger.
+
+## Trạng thái các API Endpoints
+
+### Auth Service
+- `✅` `POST /api/v1/auth/register` (T2.3)
+- `✅` `POST /api/v1/auth/login` (T2.3)
+
+### User Service
+- `✅` `GET /api/v1/users/{id}/profile` (T2.4)
+- `✅` `PUT /api/v1/users/me/profile` (T2.4) - Đã vá lỗi IDOR & DbUpdateConcurrencyException
+- `✅` `GET /api/v1/users/{id}/roles` (T2.10) - Admin xem Role của User
+- `✅` `POST /api/v1/users/{id}/roles` (T2.10) - Admin gán Role cho User
+- `✅` `DELETE /api/v1/users/{id}/roles/{roleId}` (T2.10) - Admin gỡ Role khỏi User
+- `✅` `GET /api/v1/users/{id}/permissions` (T2.10) - Admin xem Permission của User
+- `✅` `POST /api/v1/users/{id}/permissions` (T2.10) - Admin gán Permission cho User
+- `✅` `DELETE /api/v1/users/{id}/permissions/{permissionKey}` (T2.10) - Admin gỡ Permission khỏi User
+
+### Roles & Permissions Service (T2.10)
+- `✅` `GET /api/v1/roles` - Danh sách Role
+- `✅` `POST /api/v1/roles` - Tạo Role mới
+- `✅` `PUT /api/v1/roles/{id}` - Cập nhật Role
+- `✅` `DELETE /api/v1/roles/{id}` - Xoá Role
+- `✅` `GET /api/v1/roles/permissions` - Danh sách toàn bộ Permission hệ thống
+- `✅` `GET /api/v1/roles/{id}/permissions` - Xem Permission của Role
+- `✅` `POST /api/v1/roles/{id}/permissions` - Gán Permission cho Role
+- `✅` `DELETE /api/v1/roles/{id}/permissions/{permissionKey}` - Gỡ Permission khỏi Role
+
+### File Service
+- `✅` `POST /api/v1/files/upload` (T2.5)
+- `✅` `GET /api/v1/files/{id}` (T2.5)
+- `✅` `GET /api/v1/files/{id}/download` (T2.5)
+- `✅` `GET /api/v1/files/{id}/preview` (T2.5)
+- `✅` `DELETE /api/v1/files/{id}` (T2.5)
+- `✅` `GET /api/v1/files` (T2.5) - Danh sách file có phân trang
+
+### Novel Service
+- `✅` `POST /api/v1/novels` (T2.6) - Tạo truyện mới (kiểm tra Author đã duyệt)
+- `✅` `PUT /api/v1/novels/{id}` (T2.6) - Cập nhật truyện (kiểm tra Ownership + tối ưu DB query)
+- `✅` `GET /api/v1/novels` (T2.6) - Danh sách truyện (phân trang)
+- `✅` `GET /api/v1/novels/{id}` (T2.6) - Chi tiết truyện
+- `✅` `DELETE /api/v1/novels/{id}` (T2.6) - Xoá mềm truyện (kiểm tra Ownership)
+- `✅` `PATCH /api/v1/novels/{id}/approve` (T2.6.1) - Admin duyệt truyện (RBAC: CanApproveNovel)
+
+### Author Service
+- `✅` `POST /api/v1/authors/me/register` (T2.7.3) - Tự đăng ký làm tác giả (Lấy thông tin từ Profile)
+- `✅` `POST /api/v1/authors` (T2.7) - Tạo tác giả (kiểm tra Avatar file)
+- `✅` `PUT /api/v1/authors/{id}` (T2.7) - Cập nhật tác giả (Ownership + tối ưu DB query)
+- `DELETE /api/v1/authors/{id}` (T2.7) - Xoá mềm tác giả (Ownership)
+- `PATCH /api/v1/authors/{id}/approve` (T2.7) - Duyệt/Từ chối tác giả (RBAC: CanApproveAuthor)
+- `✅` `GET /api/v1/authors` (T2.7.1) - Danh sách tác giả (phân trang + tìm kiếm)
+- `✅` `GET /api/v1/authors/{id}` (T2.7.1) - Chi tiết tác giả
+
+### Chapter Service (Sprint 3)
+- `✅` `POST /api/v1/novels/{id}/chapters` (T2.8) - Tạo chương mới (Nhập chữ)
 - `✅` `POST /api/v1/novels/{id}/chapters/upload` (T2.8) - Tạo chương mới (Upload file txt)
 - `✅` `POST /api/v1/novels/{id}/chapters/upload-epub-bulk` (T2.8.1) - Đăng chương hàng loạt bằng EPUB
 - `✅` `GET /api/v1/novels/{id}/chapters` - Lấy danh sách chương (Phân trang)
@@ -83,9 +150,7 @@
 - `✅` `GET /api/v1/chapters/{chapterId}/content` - Đọc nội dung chương (Redis Cache + Đếm View)
 
 ## Đang làm (Dừng ở đây)
-- Task hiện tại: Lên kế hoạch cho Sprint 4 (Ví tiền, Giao dịch, và Thanh toán chương VIP).
-- Vấn đề gặp phải: Chờ Lập trình viên khởi động Sprint mới.
+- Bắt đầu Sprint 5: Tích hợp Background Jobs (Hangfire) để xử lý các tác vụ định kỳ (Thống kê lượt xem, dọn dẹp cache cũ).
 
 ## Bước tiếp theo (Next Steps)
-1. **Hệ thống:** Phân tích và tạo các Entities liên quan đến UserWallet, WalletTransaction, ChapterPurchase.
-2. **Lập trình viên:** Chuẩn bị tinh thần thiết kế kiến trúc xử lý Concurrency (chống lỗi 2 request trừ tiền cùng lúc) và tích hợp cổng thanh toán VNPay.
+- Chuyển sang Sprint 5: Tích hợp Background Jobs (Hangfire) để xử lý các tác vụ định kỳ (ví dụ: Thống kê lượt xem, dọn dẹp cache cũ).
