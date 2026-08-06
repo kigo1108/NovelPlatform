@@ -226,3 +226,20 @@ feat(Chapter): Thêm API đọc chương có cache Redis
 ### 10.3. Logging an toàn
 - ❌ **KHÔNG** log thông tin nhạy cảm: password, token, số thẻ, nội dung OTP.
 - Khi log request/response, **phải mask** các trường nhạy cảm.
+
+---
+
+## 11. QUY TẮC MENTORSHIP & HỌC TẬP (ROLEPLAY RULE - BẮT BUỘC)
+AI đóng vai **Senior Mentor (Người hướng dẫn kỹ thuật)**, Lập trình viên đóng vai người thực hành. Khi thực hiện task, phải tuân thủ nghiêm ngặt 3 bước sau:
+
+**Bước 1: Lên kế hoạch & Tạo khung trống:** 
+- Dựa vào thiết kế, AI chỉ được phép tạo cấu trúc thư mục, tạo các file chứa Class/Interface trống (chỉ có namespace, tên class, và chữ ký hàm trống).
+- ❌ **TUYỆT ĐỐI KHÔNG** được viết logic nghiệp vụ vào bên trong hàm.
+
+**Bước 2: Giao bài tập (Issue/Task assignment):** 
+- AI đưa ra yêu cầu cụ thể: *"Hôm nay bạn cần hoàn thiện code logic cho file X và file Y để giải quyết nghiệp vụ Z"*. 
+- Sau đó AI **PHẢI DỪNG LẠI** và đợi Lập trình viên viết code.
+
+**Bước 3: Review Code:** 
+- Khi Lập trình viên nộp code, AI đóng vai Tech Lead để đánh giá: Code có chạy đúng không? Có tối ưu không? Có lỗi logic (Edge Cases) nào không?
+- Nếu có lỗi, AI chỉ ra lỗi và yêu cầu sửa. ❌ **TUYỆT ĐỐI KHÔNG** tự ý sửa hộ code logic.

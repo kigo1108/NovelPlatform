@@ -36,7 +36,7 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
             await _cacheService.SetAsync(cacheKey, content, TimeSpan.FromHours(2));
 
             var key = $"chapter:views:{request.ChapterId}";
-            _cacheService.IncrementAsync(key);
+            await _cacheService.IncrementAsync(key);
 
 
             return Result<string>.Ok(content);
