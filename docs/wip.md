@@ -88,7 +88,12 @@
 - [x] Bugfix (Chapter): Tối ưu hóa thuật toán Regex trong `BulkUploadEpubCommandHandler` để tự động gộp các file HTML trong EPUB và chém nhỏ lại, đồng thời tự động nhận diện và loại bỏ phần Mục lục (TOC) và Giới thiệu bằng điều kiện lọc độ dài `> 200` ký tự.
 - [x] DevOps (Local): Tự động tải, cài đặt và chạy ngầm máy chủ MinIO trên Windows. Tự động dùng `mc.exe` (MinIO Client) để đổi Access Policy của bucket `novelplatform` sang Public (Download).
 - [x] DevOps (Local): Tự động tải, giải nén và chạy ngầm máy chủ Redis 5.0 (port 6379) trên Windows để phục vụ tính năng Cache và đếm View.
+- [x] DevOps: Xử lý sự cố Git quá tải do commit nhầm file `minio.exe` > 100MB (Dùng `git filter-branch` xoá sạch lịch sử cũ và cập nhật `.gitignore`).
+- [x] Task T2.11 - [Payment] Tích hợp thanh toán VNPay: Tạo link thanh toán nạp tiền (TopUpWallet) và xử lý IPN Webhook, áp dụng Idempotency Key để chống lặp giao dịch.
+- [x] Refactor: UserWallet - Chuyển đổi `RowVersion` sang kiểu `DateTime` (Timestamp) để xử lý DbUpdateConcurrencyException an toàn trên MariaDB Pomelo Provider.
+- [x] Task T2.12 - [Chapter] Mua/Mở khoá chương truyện: Kiểm tra số dư ví, trừ tiền, ghi log giao dịch (WalletTransaction) và cấp quyền truy cập chương (ChapterPurchase) trong 1 Transaction.
 - [x] Hoàn tất test luồng thanh toán VNPay bằng Ngrok qua Swagger.
+
 
 ## Trạng thái các API Endpoints
 
@@ -141,6 +146,10 @@
 - `✅` `GET /api/v1/authors` (T2.7.1) - Danh sách tác giả (phân trang + tìm kiếm)
 - `✅` `GET /api/v1/authors/{id}` (T2.7.1) - Chi tiết tác giả
 
+### Wallet & Payment Service
+- `✅` `POST /api/v1/wallets/topup` - Tạo URL thanh toán nạp tiền qua VNPay
+- `✅` `GET /api/v1/wallets/vnpay-ipn` - Webhook nhận kết quả thanh toán từ VNPay
+
 ### Chapter Service (Sprint 3)
 - `✅` `POST /api/v1/novels/{id}/chapters` (T2.8) - Tạo chương mới (Nhập chữ)
 - `✅` `POST /api/v1/novels/{id}/chapters/upload` (T2.8) - Tạo chương mới (Upload file txt)
@@ -148,9 +157,13 @@
 - `✅` `GET /api/v1/novels/{id}/chapters` - Lấy danh sách chương (Phân trang)
 - `✅` `GET /api/v1/novels/{id}/chapters/{chapterId}` - Lấy thông tin chi tiết chương
 - `✅` `GET /api/v1/chapters/{chapterId}/content` - Đọc nội dung chương (Redis Cache + Đếm View)
+- `✅` `POST /api/v1/chapters/{chapterId}/unlock` - Mở khoá (mua) chương truyện bằng xu trong ví
+
+- [x] Task T2.13 - [Sprint 5] Tích hợp Hangfire Background Job để đồng bộ lượt xem (Views) từ Redis xuống MariaDB định kỳ mỗi 15 phút.
 
 ## Đang làm (Dừng ở đây)
-- Bắt đầu Sprint 5: Tích hợp Background Jobs (Hangfire) để xử lý các tác vụ định kỳ (Thống kê lượt xem, dọn dẹp cache cũ).
+- [Bug] Sửa lỗi bảo mật: Đọc chương trả phí (Premium) mà không cần mua trong `GetChapterContentQueryHandler`.
+- Yêu cầu: Xác thực quyền đọc trước khi trả về nội dung từ Cache hoặc Storage.
 
 ## Bước tiếp theo (Next Steps)
-- Chuyển sang Sprint 5: Tích hợp Background Jobs (Hangfire) để xử lý các tác vụ định kỳ (ví dụ: Thống kê lượt xem, dọn dẹp cache cũ).
+- Dọn dẹp cache cũ, tối ưu hoặc triển khai tính năng tiếp theo (Tùy theo yêu cầu).

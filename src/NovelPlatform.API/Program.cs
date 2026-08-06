@@ -2,6 +2,8 @@ using NovelPlatform.API.Extensions;
 using NovelPlatform.API.Middlewares;
 using NovelPlatform.Application;
 using NovelPlatform.Infrastructure;
+using Hangfire;
+using NovelPlatform.Infrastructure.BackgroundJobs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,5 +58,15 @@ app.UseAuthorization();
 
 // Map các API Controllers
 app.MapControllers();
+
+// Khởi chạy giao diện UI của Hangfire (có thể giới hạn quyền admin sau)
+app.UseHangfireDashboard("/hangfire");
+
+// Hẹn giờ chạy Job (Cron Job: Chạy mỗi 15 phút)
+RecurringJob.AddOrUpdate<ViewSyncJob>(
+    "sync-novel-views-job",
+    job => job.ExecuteAsync(),
+    "*/15 * * * *" 
+);
 
 app.Run();

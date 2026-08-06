@@ -11,6 +11,8 @@ using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Infrastructure.Services;
 using NovelPlatform.Infrastructure.Persistence.Interceptors;
 using NovelPlatform.Domain.Repositories;
+using Hangfire;
+using Hangfire.Redis.StackExchange;
 
 namespace NovelPlatform.Infrastructure
 {
@@ -75,6 +77,20 @@ namespace NovelPlatform.Infrastructure
             services.AddScoped<ICacheService, RedisCacheService>();
             services.AddScoped<IStorageService, MinIOService>();
             services.AddScoped<IVNPayService, VNPayService>();
+            services.AddScoped<IRedisViewSyncService, RedisViewSyncService>();
+
+
+            // Đăng kí Hangfire Job và Storage
+            services.AddHangfire(config => config
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UseRedisStorage(redisConnectionString, new RedisStorageOptions
+            {
+                Prefix = "HangFire;"
+            }));
+            // Thêm Server chạy job
+            services.AddHangfireServer();
             return services;
         }
     }
