@@ -43,6 +43,9 @@ namespace NovelPlatform.Domain.Exceptions
         [Description("Người dùng không tồn tại")]
         UserNotFound = 1004,
 
+        [Description("Người dùng chưa đăng nhập")]
+        UserNotLoggedIn = 1005,
+
         // Profile
         [Description("Hồ sơ người dùng không tồn tại")]
         ProfileNotFound = 2001,
@@ -103,6 +106,8 @@ namespace NovelPlatform.Domain.Exceptions
         ChapterFree = 6007,
         [Description("Giá tiền không được âm")]
         ChapterNotBeNegative =6008,
+        [Description("Bạn chưa mua chương này")]
+        ChapterNotPurchased = 6009,
 
         // Wallet
         [Description("Ví không tồn tại")]

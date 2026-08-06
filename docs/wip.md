@@ -161,9 +161,10 @@
 
 - [x] Task T2.13 - [Sprint 5] Tích hợp Hangfire Background Job để đồng bộ lượt xem (Views) từ Redis xuống MariaDB định kỳ mỗi 15 phút.
 
+- [x] [Bug] Sửa lỗi bảo mật: Đọc chương trả phí (Premium) mà không cần mua trong `GetChapterContentQueryHandler`.
+
 ## Đang làm (Dừng ở đây)
-- [Bug] Sửa lỗi bảo mật: Đọc chương trả phí (Premium) mà không cần mua trong `GetChapterContentQueryHandler`.
-- Yêu cầu: Xác thực quyền đọc trước khi trả về nội dung từ Cache hoặc Storage.
+- Hoàn thành fix bug bảo mật. Chờ review và fix nốt lỗi đếm View.
 
 ## Bước tiếp theo (Next Steps)
 - Dọn dẹp cache cũ, tối ưu hoặc triển khai tính năng tiếp theo (Tùy theo yêu cầu).
