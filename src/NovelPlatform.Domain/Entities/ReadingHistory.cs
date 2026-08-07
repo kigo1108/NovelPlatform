@@ -7,6 +7,8 @@ namespace NovelPlatform.Domain.Entities
     {
         public Guid UserId { get; set; }
         public Guid NovelId { get; set; }
+        public Novel? Novel { get; set; }
         public Guid LastChapterId { get; set; }
+        public Chapter? LastChapter { get; set; }
     }
 }

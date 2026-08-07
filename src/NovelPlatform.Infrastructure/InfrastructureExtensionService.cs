@@ -74,11 +74,12 @@ namespace NovelPlatform.Infrastructure
             services.AddScoped<IWalletTransactionRepo, WalletTransactionRepository>();
             services.AddScoped<IChapterPurchaseRepo, ChapterPurchaseRepository>();
             services.AddScoped<IChapterRepo, ChapterRepository>();
+            services.AddScoped<IReadingHistoryRepo, ReadingHistoryRepository>();
             services.AddScoped<ICacheService, RedisCacheService>();
             services.AddScoped<IStorageService, MinIOService>();
             services.AddScoped<IVNPayService, VNPayService>();
             services.AddScoped<IRedisViewSyncService, RedisViewSyncService>();
-
+            
 
             // Đăng kí Hangfire Job và Storage
             services.AddHangfire(config => config

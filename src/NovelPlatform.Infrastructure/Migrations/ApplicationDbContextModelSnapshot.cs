@@ -337,6 +337,9 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Property<Guid>("NovelId")
                         .HasColumnType("char(36)");
 
+                    b.Property<Guid?>("NovelId1")
+                        .HasColumnType("char(36)");
+
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("char(36)");
 
@@ -348,7 +351,11 @@ namespace NovelPlatform.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LastChapterId");
+
                     b.HasIndex("NovelId");
+
+                    b.HasIndex("NovelId1");
 
                     b.HasIndex("UserId", "NovelId")
                         .IsUnique();
@@ -753,17 +760,31 @@ namespace NovelPlatform.Infrastructure.Migrations
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.ReadingHistory", b =>
                 {
+                    b.HasOne("NovelPlatform.Domain.Entities.Chapter", "LastChapter")
+                        .WithMany()
+                        .HasForeignKey("LastChapterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("NovelPlatform.Domain.Entities.Novel", null)
                         .WithMany()
                         .HasForeignKey("NovelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
+                        .WithMany()
+                        .HasForeignKey("NovelId1");
+
                     b.HasOne("NovelPlatform.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("LastChapter");
+
+                    b.Navigation("Novel");
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.RolePermission", b =>
