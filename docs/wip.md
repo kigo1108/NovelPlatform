@@ -161,10 +161,10 @@
 
 - [x] Task T2.13 - [Sprint 5] Tích hợp Hangfire Background Job để đồng bộ lượt xem (Views) từ Redis xuống MariaDB định kỳ mỗi 15 phút.
 
-- [x] [Bug] Sửa lỗi bảo mật: Đọc chương trả phí (Premium) mà không cần mua trong `GetChapterContentQueryHandler`.
+- [x] Task T2.14 - [Sprint 6] Triển khai tính năng Lịch sử đọc truyện (Lưu tự động khi xem chương và lấy danh sách lịch sử).
 
 ## Đang làm (Dừng ở đây)
-- Hoàn thành fix bug bảo mật. Chờ review và fix nốt lỗi đếm View.
+- Hoàn thành xuất sắc Sprint 6! Chờ giao việc tiếp theo.
 
 ## Bước tiếp theo (Next Steps)
-- Dọn dẹp cache cũ, tối ưu hoặc triển khai tính năng tiếp theo (Tùy theo yêu cầu).
+- Dọn dẹp cache cũ, tối ưu Job.

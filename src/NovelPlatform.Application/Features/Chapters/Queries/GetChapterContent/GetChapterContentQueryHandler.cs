@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.VisualBasic;
+using NovelPlatform.Application.Features.ReadingHistories.Commands.SaveReadingHistory;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Exceptions;
@@ -17,13 +18,16 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
         private readonly IStorageService _storageService;
         private readonly ICurrentUserContext _currentUserContext;
         private readonly IChapterPurchaseRepo _purchaseRepo;
-        public GetChapterContentQueryHandler(IChapterRepo chapterRepo, ICacheService cacheService, IStorageService storageService, ICurrentUserContext currentUserContext, IChapterPurchaseRepo purchaseRepo)
+        private readonly IMediator _mediator;
+        public GetChapterContentQueryHandler(IChapterRepo chapterRepo, ICacheService cacheService, IStorageService storageService, ICurrentUserContext currentUserContext, IChapterPurchaseRepo purchaseRepo,
+            IMediator mediator)
         {
             _cacheService = cacheService;
             _chapterRepo = chapterRepo;
             _storageService = storageService;
             _currentUserContext = currentUserContext;
             _purchaseRepo = purchaseRepo;
+            _mediator = mediator;
         }
 
         public async Task<Result<string>> Handle(GetChapterContentQuery request, CancellationToken cancellationToken)
@@ -31,9 +35,10 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId);
             if (chapter == null) return Result<string>.Fail(new Error(ErrorCode.chapterNotFound, "Chapter không tồn tại"));
             var chapterPrice = chapter.Price;
+            var currentUserId = _currentUserContext.UserId;
+            
             if (chapterPrice > 0)
             {
-                var currentUserId = _currentUserContext.UserId;
                 if (currentUserId == null) return Result<string>.Fail(new Error(ErrorCode.UserNotLoggedIn, "Bạn chưa đăng nhập"));
                 var purchase = await _purchaseRepo.GetPurchaseAsync(currentUserId.Value, request.ChapterId, cancellationToken);
                 if (purchase == null) return Result<string>.Fail(new Error(ErrorCode.ChapterNotPurchased, "Bạn chưa mua chapter này"));
@@ -41,6 +46,10 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
             var cacheKey = $"chapter:content:{request.ChapterId}";
             var chapterContent = await _cacheService.GetAsync(cacheKey);
             var key = $"chapter:views:{request.ChapterId}";
+            if (currentUserId.HasValue)
+            {
+                await _mediator.Send(new SaveReadingHistoryCommand(currentUserId.Value, chapter.NovelId, request.ChapterId));
+            }
             if (!string.IsNullOrEmpty(chapterContent))
             {
                 await _cacheService.IncrementAsync(key);
