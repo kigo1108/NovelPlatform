@@ -32,22 +32,28 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             return maxChapter ?? 0 ;
         }
 
-        public async Task<(List<Chapter> Items, int Total)> GetPageAsync(Guid novelId, string? keyword, int page, int pageSize, ChapterStatus? status, CancellationToken ct = default)
+        public async Task<(List<Chapter> Items, int Total)> GetPageAsync(Guid? userId,Guid novelId, string? keyword, int page, int pageSize, ChapterStatus? status, CancellationToken ct = default)
         {
             var q = _dbSet.AsNoTracking()
-                .AsSplitQuery()
                 .Where(x => x.NovelId == novelId);
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 q = q.Where(x => EF.Functions.Like(x.Title, $"%{keyword}%"));
             }
-            if (status.HasValue)
-            {
-                q = q.Where(x => x.Status == status.Value);
-            }
+            q = q.Where(x =>
+            (userId.HasValue && x.Novel!.CreatedBy == userId.Value && (!status.HasValue || x.Status == status.Value))||(x.Status==ChapterStatus.Published));
             var total = await q.CountAsync(ct).ConfigureAwait(false);
             var items= await q.OrderBy(x => x.ChapterNumber).ApplyPaging(page, pageSize).ToListAsync(ct).ConfigureAwait(false) ;
             return (items, total);
+        }
+
+        public async Task<Chapter?> GetChapterForReadAsync(Guid chapterId, Guid userId, CancellationToken cancellationToken = default)
+        {
+            return await _dbSet.AsNoTracking()
+                .Where(c => c.Id == chapterId)
+                .Where(c =>
+                (c.Status == ChapterStatus.Published) || c.CreatedBy == userId)
+                .FirstOrDefaultAsync(cancellationToken);
         }
     }
 }

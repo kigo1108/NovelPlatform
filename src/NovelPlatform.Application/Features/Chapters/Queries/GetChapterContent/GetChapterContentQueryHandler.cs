@@ -3,6 +3,7 @@ using Microsoft.VisualBasic;
 using NovelPlatform.Application.Features.ReadingHistories.Commands.SaveReadingHistory;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
+using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
 using System;
@@ -32,10 +33,14 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
 
         public async Task<Result<string>> Handle(GetChapterContentQuery request, CancellationToken cancellationToken)
         {
+            var currentUserId = _currentUserContext.UserId;
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId);
             if (chapter == null) return Result<string>.Fail(new Error(ErrorCode.chapterNotFound, "Chapter không tồn tại"));
+            if (chapter.Status != ChapterStatus.Published)
+            {
+                if (chapter.CreatedBy != currentUserId) return Result<String>.Fail(new Error(ErrorCode.CantReadChapter, "Chương này chỉ tác giả mới có quyền xem"));
+            }
             var chapterPrice = chapter.Price;
-            var currentUserId = _currentUserContext.UserId;
             
             if (chapterPrice > 0)
             {

@@ -108,6 +108,10 @@ namespace NovelPlatform.Domain.Exceptions
         ChapterNotBeNegative =6008,
         [Description("Bạn chưa mua chương này")]
         ChapterNotPurchased = 6009,
+        [Description("Chương này chỉ tác giả mới được xem")]
+        CantReadChapter = 6010,
+        [Description("Bạn không có quyền công bố chương này")]
+        CantPublishChapter = 6011,
 
         // Wallet
         [Description("Ví không tồn tại")]
