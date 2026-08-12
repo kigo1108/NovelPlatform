@@ -2,6 +2,7 @@ using MediatR;
 using NovelPlatform.Application.DTOs.Novels;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
+using NovelPlatform.Domain.Constants;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Exceptions;
@@ -18,14 +19,19 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
         private readonly ICurrentUserContext _currentUser;
         private readonly IAuthorRepo _authorRepo;
         private readonly IFileStorageRepo _fileStorageRepo;
+        private readonly IUserRepo _userRepo;
+        private readonly INotificationService _notificationService;
 
         public CreateNovelCommandHandler(INovelRepo novelRepo, ICurrentUserContext currentUser,
-            IAuthorRepo authorRepo, IFileStorageRepo fileStorageRepo)
+            IAuthorRepo authorRepo, IFileStorageRepo fileStorageRepo,
+            IUserRepo userRepo, INotificationService notificationService)
         {
             _novelRepo = novelRepo;
             _currentUser = currentUser;
             _authorRepo = authorRepo;
             _fileStorageRepo = fileStorageRepo;
+            _userRepo = userRepo;
+            _notificationService = notificationService;
         }
 
         public async Task<Result<NovelDto>> Handle(CreateNovelCommand request, CancellationToken ct)
@@ -73,6 +79,10 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
             await _novelRepo.AddAsync(NewNovel, ct);
             await _novelRepo.SaveChangesAsync(ct);
             var savedNovel = await _novelRepo.GetNovelWithDetailsAsync(NewNovel.Id, ct);
+            await _notificationService.SendNotificationToUserAsync(NewNovel.CreatedBy!.Value, "Đăng ký đăng truyện thành công", "Bạn đã đăng ký đăng truyện thành công. Vui lòng chờ xét duyệt.", NotificationType.Novel, ct);
+            var adminIds = await _userRepo.GetUserIdsByPermissionAsync(Permissions.Novel.Approve, ct);
+            await _notificationService.SendNotificationToUsersAsync(adminIds, "Có truyện mới đăng ký", $"Truyện {NewNovel.Title} vừa đăng ký. Vui lòng kiểm tra và xét duyệt.", NotificationType.Novel, ct);
+
             return Result<NovelDto>.Ok(NovelDto.MapToDto(savedNovel!));
         }
     }

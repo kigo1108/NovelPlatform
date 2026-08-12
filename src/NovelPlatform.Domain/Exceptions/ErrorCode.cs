@@ -114,6 +114,11 @@ namespace NovelPlatform.Domain.Exceptions
         WalletNotFound = 7001,
         [Description("Số dư trong ví không đủ")]
         InsufficientWalletBalance = 7002,
-        
+
+        // Notification
+        [Description("Không tìm thấy thông báo")]
+        NotificationNotFound = 8001,
+        [Description("không thể đọc thông báo của người khác")]
+        CantReadNotificationOtherUser = 8002,
     }
 }

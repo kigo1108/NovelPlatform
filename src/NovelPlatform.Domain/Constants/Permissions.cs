@@ -15,6 +15,7 @@ namespace NovelPlatform.Domain.Constants
             public const string Edit   = "novel.edit";    // Sửa thông tin truyện
             public const string Delete = "novel.delete";  // Xoá truyện
             public const string Publish = "novel.publish"; // Xuất bản / gỡ xuất bản
+            public const string Approve = "novel.approve"; // duyệt truyện
         }
 
         // ── CHAPTER ───────────────────────────────────────────
@@ -52,6 +53,13 @@ namespace NovelPlatform.Domain.Constants
             public const string Edit   = "role.edit";   // Sửa role
             public const string Delete = "role.delete"; // Xoá role
             public const string Assign = "role.assign"; // Gán role cho user
+        }
+
+        // ── Author ────────────────────────────────────────────
+        public static class Author
+        {
+            public const string Edit = "author.edit"; // Sửa tác giả
+            public const string Approve = "author.approve"; // duyệt tác giả
         }
     }
 }

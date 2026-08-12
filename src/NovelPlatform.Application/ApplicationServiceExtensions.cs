@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using NovelPlatform.Application.Behaviors;
+using NovelPlatform.Application.Interfaces;
 using System.Reflection;
 
 namespace NovelPlatform.Application;

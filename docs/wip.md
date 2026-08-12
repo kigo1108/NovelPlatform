@@ -162,9 +162,11 @@
 - [x] Task T2.13 - [Sprint 5] Tích hợp Hangfire Background Job để đồng bộ lượt xem (Views) từ Redis xuống MariaDB định kỳ mỗi 15 phút.
 
 - [x] Task T2.14 - [Sprint 6] Triển khai tính năng Lịch sử đọc truyện (Lưu tự động khi xem chương và lấy danh sách lịch sử).
+- [x] Task T2.15 - [Sprint 7] Triển khai hệ thống Thông báo (Notification) Real-time qua SignalR (Lưu Database + Gửi WebSocket).
 
 ## Đang làm (Dừng ở đây)
-- Hoàn thành xuất sắc Sprint 6! Chờ giao việc tiếp theo.
+- Hoàn thành xuất sắc Sprint 7! Hệ thống thông báo đã được tích hợp thành công vào duyệt tác giả, duyệt truyện, nạp tiền.
 
 ## Bước tiếp theo (Next Steps)
-- Dọn dẹp cache cũ, tối ưu Job.
+- Frontend tích hợp SignalR Client.
+- Test hệ thống Real-time thực tế.

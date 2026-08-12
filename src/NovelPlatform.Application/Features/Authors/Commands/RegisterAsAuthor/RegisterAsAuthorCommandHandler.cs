@@ -2,6 +2,7 @@ using MediatR;
 using NovelPlatform.Application.DTOs.Authors;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
+using NovelPlatform.Domain.Constants;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Exceptions;
@@ -17,15 +18,21 @@ namespace NovelPlatform.Application.Features.Authors.Commands.RegisterAsAuthor
         private readonly IAuthorRepo _authorRepo;
         private readonly IUserProfileRepo _userProfileRepo;
         private readonly ICurrentUserContext _currentUser;
+        private readonly INotificationService _notificationService;
+        private readonly IUserRepo _userRepo;
 
         public RegisterAsAuthorCommandHandler(
             IAuthorRepo authorRepo, 
             IUserProfileRepo userProfileRepo,
-            ICurrentUserContext currentUser)
+            ICurrentUserContext currentUser,
+            INotificationService notificationService,
+            IUserRepo userRepo)
         {
             _authorRepo = authorRepo;
             _userProfileRepo = userProfileRepo;
             _currentUser = currentUser;
+            _notificationService = notificationService;
+            _userRepo = userRepo;
         }
 
         public async Task<Result<AuthorDto>> Handle(RegisterAsAuthorCommand request, CancellationToken ct)
@@ -57,7 +64,10 @@ namespace NovelPlatform.Application.Features.Authors.Commands.RegisterAsAuthor
 
             await _authorRepo.AddAsync(newAuthor, ct);
             await _authorRepo.SaveChangesAsync(ct);
-
+            // Gửi thông báo đăng kí tác giả
+            await _notificationService.SendNotificationToUserAsync(newAuthor.CreatedBy!.Value, "Đăng ký tác giả thành công", "Bạn đã đăng ký tác giả thành công. Vui lòng chờ xét duyệt.", NotificationType.Account, ct);
+            var adminIds = await _userRepo.GetUserIdsByPermissionAsync(Permissions.Author.Approve, ct);
+            await _notificationService.SendNotificationToUsersAsync(adminIds, "Có tác giả mới đăng ký", $"Tác giả {newAuthor.Name} vừa đăng ký. Vui lòng kiểm tra và xét duyệt.", NotificationType.Account, ct);
             return Result<AuthorDto>.Ok(AuthorDto.MapToDto(newAuthor));
         }
     }

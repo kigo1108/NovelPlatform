@@ -1,8 +1,26 @@
 @echo off
+title Novel Platform - Service Manager
+color 0B
+:menu
+cls
 echo ===================================================
-echo   KHOI NGUON TRUYEN - KHOI DONG DICH VU NEN (BACKGROUND)
+echo   KHOI NGUON TRUYEN - SERVICE MANAGER
 echo ===================================================
+echo.
+echo   [1] Bat cac dich vu (Redis, MinIO)
+echo   [2] Tat cac dich vu (Redis, MinIO)
+echo   [3] Kiem tra trang thai
+echo   [0] Thoat
+echo.
+set /p choice="Chon chuc nang (0-3): "
 
+if "%choice%"=="1" goto start_services
+if "%choice%"=="2" goto stop_services
+if "%choice%"=="3" goto check_status
+if "%choice%"=="0" exit
+goto menu
+
+:start_services
 echo.
 echo [1/2] Dang kiem tra va khoi dong Redis...
 tasklist /FI "IMAGENAME eq redis-server.exe" 2>NUL | find /I /N "redis-server.exe">NUL
@@ -10,7 +28,7 @@ if "%ERRORLEVEL%"=="0" (
     echo - Redis dang chay roi!
 ) else (
     echo - Dang bat Redis tren cong 6379...
-    start "Redis Server" /B /MIN "C:\D\workandlearn\KhoiNguonTruyen\mino\redis\redis-server.exe"
+    start "Redis Server" /MIN "C:\D\workandlearn\KhoiNguonTruyen\mino\redis\redis-server.exe"
 )
 
 echo.
@@ -19,15 +37,37 @@ tasklist /FI "IMAGENAME eq minio.exe" 2>NUL | find /I /N "minio.exe">NUL
 if "%ERRORLEVEL%"=="0" (
     echo - MinIO dang chay roi!
 ) else (
-    echo - Dang bat MinIO (localhost:9000, console: 9001)...
+    echo - Dang bat MinIO...
     set MINIO_ROOT_USER=minioadmin
     set MINIO_ROOT_PASSWORD=minioadmin
-    start "MinIO Server" /B /MIN "C:\D\workandlearn\KhoiNguonTruyen\mino\minio.exe" server "C:\D\workandlearn\KhoiNguonTruyen\mino\data" --console-address ":9001"
+    start "MinIO Server" /MIN "C:\D\workandlearn\KhoiNguonTruyen\mino\minio.exe" server "C:\D\workandlearn\KhoiNguonTruyen\mino\data" --console-address ":9001"
 )
+echo.
+echo XONG! TAT CA DICH VU DA CHAY NGAM.
+pause
+goto menu
+
+:stop_services
+echo.
+echo Dang tat Redis...
+taskkill /F /IM redis-server.exe /T > NUL 2>&1
+echo Dang tat MinIO...
+taskkill /F /IM minio.exe /T > NUL 2>&1
+echo.
+echo TAT CA DICH VU DA DUNG!
+pause
+goto menu
+
+:check_status
+echo.
+echo [TRANG THAI REDIS]
+tasklist /FI "IMAGENAME eq redis-server.exe" | find "redis-server.exe" > NUL
+if "%ERRORLEVEL%"=="0" (echo - Status: RUNNING) else (echo - Status: STOPPED)
 
 echo.
-echo ===================================================
-echo XONG! TAT CA DICH VU DA CHAY NGAM.
-echo Ban co the tat cua so nay va chay API binh thuong.
-echo ===================================================
+echo [TRANG THAI MINIO]
+tasklist /FI "IMAGENAME eq minio.exe" | find "minio.exe" > NUL
+if "%ERRORLEVEL%"=="0" (echo - Status: RUNNING) else (echo - Status: STOPPED)
+echo.
 pause
+goto menu

@@ -1,10 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using NovelPlatform.Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using NovelPlatform.Domain.Repositories;
 using System.Linq.Expressions;
-using System.Threading.Tasks;
 
 namespace NovelPlatform.Infrastructure.Persistence.Repositories
 {
@@ -33,7 +29,10 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         {
             return await _dbSet.Where(predicate).ToListAsync();
         }
-
+        public async Task AddRangeAsync(IEnumerable<T> entities, CancellationToken ct = default)
+        {
+            await _dbSet.AddRangeAsync(entities, ct);
+        }
         public async Task AddAsync(T entity, CancellationToken ct = default)
         {
             await _dbSet.AddAsync(entity);

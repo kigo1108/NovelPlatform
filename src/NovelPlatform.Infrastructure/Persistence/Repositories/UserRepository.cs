@@ -54,5 +54,25 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         => await _dbSet
             .Include(u => u.Profile)
             .FirstOrDefaultAsync(u => u.Id == userId, ct);
+
+        public async Task<List<Guid>> GetUserIdsByRoleAsync(string roleName, CancellationToken ct = default)
+        {
+            return await _context.Set<UserRole>()
+                .Include(ur => ur.Role)
+                .Where(ur => ur.Role.Name == roleName)
+                .Select(ur => ur.UserId)
+                .ToListAsync(ct);
+        }
+
+        public async Task<List<Guid>> GetUserIdsByPermissionAsync(string permissionKey, CancellationToken ct = default)
+        {
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => u.UserRoles.Any(ur => ur.Role.RolePermissions.Any(rp => rp.PermissionKey == permissionKey)) ||
+                            u.UserPermissions.Any(up => up.PermissionKey == permissionKey))
+                .Select(u => u.Id)
+                .Distinct()
+                .ToListAsync(ct);
+        }
     }
 }

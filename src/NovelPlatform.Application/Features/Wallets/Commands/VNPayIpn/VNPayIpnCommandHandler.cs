@@ -2,6 +2,7 @@ using MediatR;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
+using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
 
@@ -12,15 +13,18 @@ namespace NovelPlatform.Application.Features.Wallets.Commands.VNPayIpn
         private readonly IVNPayService _vnPayService;
         private readonly IWalletRepo _walletRepo;
         private readonly IWalletTransactionRepo _transactionRepo;
+        private readonly INotificationService _notificationService;
 
         public VNPayIpnCommandHandler(
             IVNPayService vnPayService,
             IWalletRepo walletRepo,
-            IWalletTransactionRepo transactionRepo)
+            IWalletTransactionRepo transactionRepo,
+            INotificationService notificationService = null)
         {
             _vnPayService = vnPayService;
             _walletRepo = walletRepo;
             _transactionRepo = transactionRepo;
+            _notificationService = notificationService;
         }
 
         public async Task<Result<string>> Handle(VNPayIpnCommand request, CancellationToken cancellationToken)
@@ -79,6 +83,8 @@ namespace NovelPlatform.Application.Features.Wallets.Commands.VNPayIpn
                 await _transactionRepo.AddAsync(transaction, cancellationToken);
                 
                 await _walletRepo.SaveChangesAsync(cancellationToken);
+                // thông báo nạp tiền thành công cho user
+                await _notificationService.SendNotificationToUserAsync(userId, "Nạp tiền thành công", $"Bạn vừa nạp thành công {vnp_Amount} VNĐ vào ví. Số dư hiện tại của bạn là :{wallet.Balance}", NotificationType.Finance,cancellationToken);
             }
             return Result<string>.Ok("IPN xử lý thành công");
 
