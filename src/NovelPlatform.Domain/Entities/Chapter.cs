@@ -15,6 +15,7 @@ namespace NovelPlatform.Domain.Entities
         public ChapterStatus Status { get; set; } = ChapterStatus.Draft;
         public int Views { get; set; } = 0;
         public decimal Price { get; set; } = 0;
+        public DateTime? PublishDate { get; set; }
 
     }
 }

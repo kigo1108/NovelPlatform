@@ -7,6 +7,7 @@ using NovelPlatform.Application.Features.Chapters.Commands.CreateChapter;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChapterById;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChaptersByNovel;
+using NovelPlatform.Application.Features.Chapters.Commands.PublishChapter;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace NovelPlatform.API.Controllers
@@ -122,6 +123,31 @@ namespace NovelPlatform.API.Controllers
                 return Ok(new { Content = result.Data });
             }
             return NotFound(result.Error);
+        }
+
+        [HttpPatch("chapters/{chapterId}/publish")]
+        [Authorize]
+        [SwaggerOperation(Summary = "Xuất bản chương", Description = "Chuyển chương từ nháp (Draft) sang xuất bản (Published). Nếu có truyền DateTime thì sẽ lên lịch hẹn giờ xuất bản.")]
+        public async Task<IActionResult> PublishChapter(Guid chapterId, [FromBody] DateTime? scheduledDate)
+        {
+            if (scheduledDate.HasValue)
+            {
+                var result = await _mediator.Send(new NovelPlatform.Application.Features.Chapters.Commands.ScheduleChapter.ScheduleChapterCommand(chapterId, scheduledDate.Value));
+                if (result.IsSuccess)
+                {
+                    return Ok();
+                }
+                return BadRequest(result.Error);
+            }
+            else
+            {
+                var result = await _mediator.Send(new PublishChapterCommand(chapterId));
+                if (result.IsSuccess)
+                {
+                    return Ok();
+                }
+                return BadRequest(result.Error);
+            }
         }
     }
 }
