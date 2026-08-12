@@ -2,6 +2,7 @@ using MediatR;
 using NovelPlatform.Application.DTOs.Authors;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
+using NovelPlatform.Domain.Constants;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
 using System;
@@ -29,7 +30,7 @@ namespace NovelPlatform.Application.Features.Authors.Commands.UpdateAuthor
             var author = await _authorRepo.GetByIdAsync(request.Id, ct);
             if (author == null) return Result<AuthorDto>.Fail(new Error(ErrorCode.AuthorNotFound, "Không tìm thấy tác giả."));
             var currentUserId = _currentUser.UserId;
-            if (author.CreatedBy != currentUserId && !_currentUser.HasPermission("author.update"))
+            if (author.CreatedBy != currentUserId && !_currentUser.HasPermission(Permissions.Author.Edit))
             {
                 return Result<AuthorDto>.Fail(new Error(ErrorCode.CantEditAuthor, "Bạn không có quyền sửa tác giả này."));
             }

@@ -1,8 +1,9 @@
+using Hangfire;
 using NovelPlatform.API.Extensions;
+using NovelPlatform.API.Hubs;
 using NovelPlatform.API.Middlewares;
 using NovelPlatform.Application;
 using NovelPlatform.Infrastructure;
-using Hangfire;
 using NovelPlatform.Infrastructure.BackgroundJobs;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,7 @@ builder.Services.AddCustomAuthentication(builder.Configuration);
 // 2. Đăng ký dịch vụ của các tầng (Application & Infrastructure)
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddApiServices();
 
 // 3. Cấu hình SignalR và Redis Backplane để Scale-out nhiều instances
 var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
@@ -59,6 +61,8 @@ app.UseAuthorization();
 // Map các API Controllers
 app.MapControllers();
 
+// Đăng ký SignalR Hub
+app.MapHub<NotificationHub>("/hubs/notifications");
 // Khởi chạy giao diện UI của Hangfire (có thể giới hạn quyền admin sau)
 app.UseHangfireDashboard("/hangfire");
 
