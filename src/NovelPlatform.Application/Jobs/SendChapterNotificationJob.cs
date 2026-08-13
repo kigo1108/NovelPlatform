@@ -27,7 +27,7 @@ namespace NovelPlatform.Application.Jobs
         
         public async Task ExecuteAsync(Guid chapterId)
         {
-            var chapter = await _chapterRepo.GetByIdAsync(chapterId);
+            var chapter = await _chapterRepo.GetChapterWithNovelAsync(chapterId);
             if (chapter == null || chapter.Novel == null) return;
             var followerIds = await _bookmarkRepo.GetFollowerIdsAsync(chapter.NovelId);
             if (followerIds == null || !followerIds.Any()) return;

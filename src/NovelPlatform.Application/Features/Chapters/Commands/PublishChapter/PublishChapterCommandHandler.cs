@@ -26,6 +26,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.PublishChapter
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId);
             if (chapter == null) return Result.Fail(new Error(ErrorCode.chapterNotFound, "chapter không tồn tại"));
             if (chapter.CreatedBy != userId) return Result.Fail(new Error(ErrorCode.CantPublishChapter, "bạn không có quyền công bố chương này"));
+            if (chapter.Status == ChapterStatus.Published) return Result.Fail(new Error(ErrorCode.CantPublishChapter, "Chương này đã được xuất bản rồi"));
             chapter.Status = ChapterStatus.Published;
             await _chapterRepo.SaveChangesAsync(cancellationToken);
             _jobSchedulerService.EnqueueSendChapterNotificationJob(request.ChapterId);

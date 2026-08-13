@@ -81,7 +81,9 @@ namespace NovelPlatform.Infrastructure
             services.AddScoped<IStorageService, MinIOService>();
             services.AddScoped<IVNPayService, VNPayService>();
             services.AddScoped<IRedisViewSyncService, RedisViewSyncService>();
-            
+            services.AddScoped<IJobSchedulerService, JobSchedulerService>();
+            services.AddScoped<NovelPlatform.Infrastructure.BackgroundJobs.ViewSyncJob>();
+
 
             // Đăng kí Hangfire Job và Storage
             services.AddHangfire(config => config

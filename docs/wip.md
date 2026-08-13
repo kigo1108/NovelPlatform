@@ -158,15 +158,31 @@
 - `✅` `GET /api/v1/novels/{id}/chapters/{chapterId}` - Lấy thông tin chi tiết chương
 - `✅` `GET /api/v1/chapters/{chapterId}/content` - Đọc nội dung chương (Redis Cache + Đếm View)
 - `✅` `POST /api/v1/chapters/{chapterId}/unlock` - Mở khoá (mua) chương truyện bằng xu trong ví
+- `✅` `PATCH /api/v1/chapters/{chapterId}/publish` - Xuất bản chương (Hỗ trợ Hangfire hẹn giờ)
+
+### Bookmark Service
+- `✅` `POST /api/v1/bookmarks` - Bật/tắt Bookmark (Theo dõi truyện)
+- `✅` `GET /api/v1/bookmarks` - Lấy danh sách truyện trong tủ sách
+
+### ReadingHistory Service (Sprint 6)
+- `✅` `GET /api/v1/ReadingHistories/me` - Lấy danh sách lịch sử đọc truyện của bản thân (Phân trang)
+
+### Notification Service (Sprint 7)
+- `✅` `GET /api/v1/Notifications/me` - Lấy danh sách thông báo (Phân trang)
+- `✅` `GET /api/v1/Notifications/me/unread-count` - Đếm số lượng thông báo chưa đọc
+- `✅` `PATCH /api/v1/Notifications/{id}/read` - Đánh dấu 1 thông báo là đã đọc
+- `✅` `PATCH /api/v1/Notifications/me/read-all` - Đánh dấu tất cả thông báo là đã đọc
 
 - [x] Task T2.13 - [Sprint 5] Tích hợp Hangfire Background Job để đồng bộ lượt xem (Views) từ Redis xuống MariaDB định kỳ mỗi 15 phút.
 
 - [x] Task T2.14 - [Sprint 6] Triển khai tính năng Lịch sử đọc truyện (Lưu tự động khi xem chương và lấy danh sách lịch sử).
 - [x] Task T2.15 - [Sprint 7] Triển khai hệ thống Thông báo (Notification) Real-time qua SignalR (Lưu Database + Gửi WebSocket).
+- [x] Task T2.16 - [Sprint 8] Bookmark truyện: Thêm Entity `NovelBookmark`, API Toggle và Get Bookmarks.
+- [x] Task T2.17 - [Sprint 8] Nâng cấp Quy trình Xuất bản Chương: Thêm `PublishDate`, hỗ trợ hẹn giờ xuất bản bằng Hangfire. Tối ưu hiệu năng gửi thông báo (Batch Chunking 500) qua Job ngầm để chống sập DB.
 
 ## Đang làm (Dừng ở đây)
-- Hoàn thành xuất sắc Sprint 7! Hệ thống thông báo đã được tích hợp thành công vào duyệt tác giả, duyệt truyện, nạp tiền.
+- Đã hoàn thành code Sprint 8 (Hệ thống Bookmark và Xuất bản Chương Tối ưu)! Đang chuẩn bị kiểm thử.
 
 ## Bước tiếp theo (Next Steps)
-- Frontend tích hợp SignalR Client.
-- Test hệ thống Real-time thực tế.
+- Developer: Chạy Migration cho `NovelBookmark` và cột `PublishDate`.
+- Developer: Test luồng tính năng trên Swagger & Hangfire.

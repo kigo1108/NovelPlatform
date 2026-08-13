@@ -1,4 +1,4 @@
-namespace NovelPlatform.Domain.Enums
+    namespace NovelPlatform.Domain.Enums
 {
     public enum ChapterStatus
     {

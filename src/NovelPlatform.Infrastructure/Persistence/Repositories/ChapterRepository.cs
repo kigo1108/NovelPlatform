@@ -55,5 +55,10 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
                 (c.Status == ChapterStatus.Published) || c.CreatedBy == userId)
                 .FirstOrDefaultAsync(cancellationToken);
         }
+
+        public async Task<Chapter?> GetChapterWithNovelAsync(Guid chapterId, CancellationToken ct = default)
+        {
+            return await _dbSet.Include(c => c.Novel).FirstOrDefaultAsync(c => c.Id == chapterId, ct);
+        }
     }
 }

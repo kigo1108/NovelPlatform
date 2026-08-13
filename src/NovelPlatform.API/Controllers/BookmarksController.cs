@@ -1,6 +1,10 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelBookmark;
+using NovelPlatform.Application.Features.Bookmarks.Queries.GetMyBookmarkedNovels;
+using Swashbuckle.AspNetCore.Annotations;
+using System;
 using System.Threading.Tasks;
 
 namespace NovelPlatform.API.Controllers
@@ -17,7 +21,28 @@ namespace NovelPlatform.API.Controllers
             _mediator = mediator;
         }
 
-        // Endpoint Toggle Bookmark
-        // Endpoint Get List Bookmarks
+        [HttpPost]
+        [SwaggerOperation(Summary = "Bật/Tắt Bookmark truyện", Description = "Nếu chưa lưu thì sẽ lưu (bật thông báo). Nếu đã lưu thì sẽ đổi trạng thái nhận thông báo.")]
+        public async Task<IActionResult> ToggleBookmark([FromBody] ToggleNovelBookmarkCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (result.IsSuccess)
+            {
+                return Ok();
+            }
+            return BadRequest(result.Error);
+        }
+
+        [HttpGet]
+        [SwaggerOperation(Summary = "Lấy danh sách tủ sách (truyện đã lưu)", Description = "Lấy danh sách các truyện mà user hiện tại đang theo dõi (có phân trang)")]
+        public async Task<IActionResult> GetMyBookmarks([FromQuery] GetMyBookmarkedNovelsQuery query)
+        {
+            var result = await _mediator.Send(query);
+            if (result.IsSuccess)
+            {
+                return Ok(result.Data);
+            }
+            return BadRequest(result.Error);
+        }
     }
 }

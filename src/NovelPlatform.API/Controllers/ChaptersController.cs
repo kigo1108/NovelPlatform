@@ -9,6 +9,7 @@ using NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChaptersByNovel;
 using NovelPlatform.Application.Features.Chapters.Commands.PublishChapter;
 using Swashbuckle.AspNetCore.Annotations;
+using NovelPlatform.Application.Features.Chapters.Commands.ScheduleChapter;
 
 namespace NovelPlatform.API.Controllers
 {
@@ -132,7 +133,7 @@ namespace NovelPlatform.API.Controllers
         {
             if (scheduledDate.HasValue)
             {
-                var result = await _mediator.Send(new NovelPlatform.Application.Features.Chapters.Commands.ScheduleChapter.ScheduleChapterCommand(chapterId, scheduledDate.Value));
+                var result = await _mediator.Send(new ScheduleChapterCommand(chapterId, scheduledDate.Value));
                 if (result.IsSuccess)
                 {
                     return Ok();
