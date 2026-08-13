@@ -21,5 +21,12 @@ namespace NovelPlatform.Infrastructure.Services
                 scheduledDate
             );
         }
+
+        public void EnqueueSendChapterNotificationJob(Guid chapterId)
+        {
+            _backgroundJobClient.Enqueue<ISendChapterNotificationJob>(
+                job => job.ExecuteAsync(chapterId)
+            );
+        }
     }
 }
