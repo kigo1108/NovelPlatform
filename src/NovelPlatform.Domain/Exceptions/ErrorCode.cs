@@ -124,5 +124,9 @@ namespace NovelPlatform.Domain.Exceptions
         NotificationNotFound = 8001,
         [Description("không thể đọc thông báo của người khác")]
         CantReadNotificationOtherUser = 8002,
+
+        // Bookmark
+        [Description("Không tìm thấy bookmark")]
+        BookMarkNotFound = 9001,
     }
 }

@@ -13,10 +13,12 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.PublishChapter
     {
         private readonly ICurrentUserContext _currentUserContext;
         private readonly IChapterRepo _chapterRepo;
-        public PublishChapterCommandHandler(ICurrentUserContext currentUserContext, IChapterRepo chapterRepo)
+        private readonly IJobSchedulerService _jobSchedulerService;
+        public PublishChapterCommandHandler(ICurrentUserContext currentUserContext, IChapterRepo chapterRepo, IJobSchedulerService jobSchedulerService)
         {
             _currentUserContext = currentUserContext;
             _chapterRepo = chapterRepo;
+            _jobSchedulerService = jobSchedulerService;
         }
         public async Task<Result> Handle(PublishChapterCommand request, CancellationToken cancellationToken)
         {
@@ -26,6 +28,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.PublishChapter
             if (chapter.CreatedBy != userId) return Result.Fail(new Error(ErrorCode.CantPublishChapter, "bạn không có quyền công bố chương này"));
             chapter.Status = ChapterStatus.Published;
             await _chapterRepo.SaveChangesAsync(cancellationToken);
+            _jobSchedulerService.EnqueueSendChapterNotificationJob(request.ChapterId);
             return Result.Ok();
         }
     }
