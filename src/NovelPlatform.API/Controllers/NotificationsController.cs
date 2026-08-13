@@ -46,13 +46,13 @@ namespace NovelPlatform.API.Controllers
         }
 
         // PATCH /api/v1/notifications/{id}/read
-        [HttpPatch("{id}/read")]
+        [HttpPatch("{Id}/read")]
         [SwaggerOperation(Summary = "Đánh dấu 1 thông báo là đã đọc", Description = "Đánh dấu đọc 1 thông báo theo Id")]
         public async Task<IActionResult> MarkReadNotification(Guid Id)
         {
             var result = await _mediator.Send(new MarkNotificationAsReadCommand(Id));
             if (result.IsSuccess) return Ok(result);
-            return BadRequest(result.Error);
+            return NotFound(result.Error);
         }
 
         // PATCH /api/v1/notifications/read-all

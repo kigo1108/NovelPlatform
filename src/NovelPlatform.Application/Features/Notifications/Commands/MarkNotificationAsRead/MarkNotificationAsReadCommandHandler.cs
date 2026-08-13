@@ -25,7 +25,6 @@ namespace NovelPlatform.Application.Features.Notifications.Commands.MarkNotifica
             var userId = _currentUserContext.UserId;
             if (noti.UserId != userId) return Result.Fail(new Error(ErrorCode.CantReadNotificationOtherUser, "không tìm thấy thông báo"));
             noti.IsRead = true;
-            await _notificationRepo.AddAsync(noti);
             await _notificationRepo.SaveChangesAsync();
             return Result.Ok();
         }
