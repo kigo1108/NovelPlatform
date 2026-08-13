@@ -22,7 +22,9 @@ namespace NovelPlatform.Infrastructure.Persistence
         public DbSet<WalletTransaction> WalletTransactions => Set<WalletTransaction>();
         public DbSet<ReadingHistory> ReadingHistories => Set<ReadingHistory>();
         public DbSet<ChapterPurchase> ChapterPurchases => Set<ChapterPurchase>();
-
+        public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<NovelBookmark> NovelBookmarks => Set<NovelBookmark>();
+        
 
         // RBAC
         public DbSet<Permission> Permissions => Set<Permission>();

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using NovelPlatform.Application.Behaviors;
 using NovelPlatform.Application.Interfaces;
@@ -17,6 +17,7 @@ public static class ApplicationServiceExtensions
                 cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             });
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+        services.AddScoped<NovelPlatform.Application.Jobs.ISendChapterNotificationJob, NovelPlatform.Application.Jobs.SendChapterNotificationJob>();
         return services;
     }
 }

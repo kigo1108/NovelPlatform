@@ -12,5 +12,6 @@ namespace NovelPlatform.Domain.Repositories
         Task<int> GetMaxChapterNumber(Guid novelId, CancellationToken cancellationToken = default);
         Task<(List<Chapter> Items, int Total)> GetPageAsync(Guid? userId,Guid novelId, string? keyword, int page,int pageSize, ChapterStatus? status, CancellationToken cancellationToken = default);
         Task<Chapter?> GetChapterForReadAsync(Guid chapterId,Guid userId, CancellationToken cancellationToken = default);
+        Task<Chapter?> GetChapterWithNovelAsync(Guid chapterId, CancellationToken ct = default);
     }
 }

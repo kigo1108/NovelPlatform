@@ -3,6 +3,7 @@ using NovelPlatform.Application.DTOs.Chapters;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
+using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
 using System;
@@ -41,7 +42,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.UnlockChapter
                 return Result<ChapterDto>.Fail(new Error(ErrorCode.UnAuthorized, "Bạn chưa đăng nhập"));
             }
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId, cancellationToken);
-            if (chapter == null)
+            if (chapter == null || chapter.Status != ChapterStatus.Published)
             {
                 return Result<ChapterDto>.Fail(new Error(ErrorCode.chapterNotFound, "chương không tồn tại"));
             }
