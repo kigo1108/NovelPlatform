@@ -180,9 +180,20 @@
 - [x] Task T2.16 - [Sprint 8] Bookmark truyện: Thêm Entity `NovelBookmark`, API Toggle và Get Bookmarks.
 - [x] Task T2.17 - [Sprint 8] Nâng cấp Quy trình Xuất bản Chương: Thêm `PublishDate`, hỗ trợ hẹn giờ xuất bản bằng Hangfire. Tối ưu hiệu năng gửi thông báo (Batch Chunking 500) qua Job ngầm để chống sập DB.
 
+### Review & Comment Service (Sprint 9)
+- `✅` `POST /api/v1/novels/{novelId}/reviews` - Đăng đánh giá truyện
+- `✅` `GET /api/v1/novels/{novelId}/reviews` - Lấy danh sách đánh giá (phân trang)
+- `✅` `PUT /api/v1/novels/{novelId}/reviews/{reviewId}` - Cập nhật đánh giá
+- `✅` `DELETE /api/v1/novels/{novelId}/reviews/{reviewId}` - Xoá đánh giá
+
 ## Đang làm (Dừng ở đây)
-- Đã hoàn thành code Sprint 8 (Hệ thống Bookmark và Xuất bản Chương Tối ưu)! Đang chuẩn bị kiểm thử.
+- **Task hiện tại**: Đã tạo các Entity (`NovelReview`, `Comment`), EF Configurations, DB Context, thêm cột `AverageRating`, `TotalReviews` vào `Novel`. Đã setup khung sườn rỗng (Commands/Handler, Validator, Controllers). Đang chờ Lập trình viên viết logic.
+- File cần sửa tiếp theo: 
+  - `CreateNovelReviewCommandValidator.cs`
+  - `CreateNovelReviewCommandHandler.cs`
+  - Bổ sung `INovelReviewRepo`, `ICommentRepo` nếu cần.
+  - Sửa `ReviewsController.cs`.
 
 ## Bước tiếp theo (Next Steps)
-- Developer: Chạy Migration cho `NovelBookmark` và cột `PublishDate`.
-- Developer: Test luồng tính năng trên Swagger & Hangfire.
+- Developer: Tiến hành code logic bên trong các hàm Handle, viết Validator và hoàn thiện Endpoint `POST /api/v1/novels/{novelId}/reviews`.
+- Mentor AI: Bám sát theo dõi, review code khi Lập trình viên hoàn thành.

@@ -128,5 +128,17 @@ namespace NovelPlatform.Domain.Exceptions
         // Bookmark
         [Description("Không tìm thấy bookmark")]
         BookMarkNotFound = 9001,
+
+        // Review & Comment
+        [Description("Bạn đã đánh giá truyện này rồi")]
+        AlreadyReviewed = 10001,
+        [Description("Không tìm thấy đánh giá")]
+        ReviewNotFound = 10002,
+        [Description("Không tìm thấy bình luận")]
+        CommentNotFound = 10003,
+        [Description("Điểm đánh giá không hợp lệ (Phải từ 1 đến 5)")]
+        InvalidRating = 10004,
+        [Description("Không thể cập nhật đánh giá của người khác")]
+        CantUpdateReviewOtherUser = 10005,
     }
 }

@@ -9,5 +9,6 @@ namespace NovelPlatform.Domain.Repositories
     public interface IUserProfileRepo : IBaseRepository<UserProfile>
     {
         Task<UserProfile?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
+        Task<Dictionary<Guid,(string UserName, Guid? AvatarId, string? AvatarFilePath)>> GetUserDictionaryByIdAsync(List<Guid> userIds, CancellationToken cancellationToken = default);
     }
 }
