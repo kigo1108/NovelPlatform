@@ -17,5 +17,7 @@ namespace NovelPlatform.Domain.Entities
         public decimal Price { get; set; } = 0;
         public DateTime? PublishDate { get; set; }
 
+        public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
     }
 }

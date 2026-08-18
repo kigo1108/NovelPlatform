@@ -26,6 +26,38 @@ namespace NovelPlatform.Domain.Entities
         // Cờ kiểm duyệt của Admin (Mặc định tạo ra là chưa duyệt)
         public bool IsApproved { get; set; } = false;
 
+        public double AverageRating { get; set; } = 0;
+        public int TotalReviews { get; set; } = 0;
+
         public ICollection<Chapter> Chapters { get; set; } = new List<Chapter>();
+        public ICollection<NovelReview> Reviews { get; set; } = new List<NovelReview>();
+        public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
+        public void UpdateRatingAndTotalReview(int newRating)
+        {
+            double newAverage = ((AverageRating * TotalReviews) + newRating) / (double)(TotalReviews + 1);
+            AverageRating = Math.Round(newAverage, 2);
+            TotalReviews++;
+        }
+        public void UpdateExistingRating(int oldRating, int newRating)
+        {
+            if (TotalReviews == 0) return;
+            double newAverage = ((AverageRating * TotalReviews) - oldRating + newRating) / (double)TotalReviews;
+            AverageRating = Math.Round(newAverage, 2);
+        }
+        public void RemoveRating(int oldRating)
+        {
+            if (TotalReviews <= 1)
+            {
+                AverageRating = 0;
+                TotalReviews = 0;
+                return;
+            }
+            double newAverage = ((AverageRating * TotalReviews) - oldRating) / (double)(TotalReviews - 1);
+            AverageRating = Math.Round(newAverage, 2);
+            TotalReviews--;
+        }
     }
+
+   
 }

@@ -181,7 +181,7 @@ feat(Chapter): Thêm API đọc chương có cache Redis
 
 ### 8.4. Ưu tiên Pattern hiện đại
 - Dùng **primary constructor** khi class chỉ cần inject dependencies (C# 12).
-- Dùng **record** cho DTO/Response objects thay vì class thông thường.
+- Dùng **record** (với primary constructor) cho toàn bộ **MediatR Commands, Queries**, và DTO/Response objects thay vì class thông thường. Đảm bảo tính bất biến (immutability).
 - Dùng **collection expressions** `[item1, item2]` thay vì `new List<T> { ... }` (C# 12).
 - Dùng **pattern matching** (`is`, `switch expression`) thay vì if-else dài.
 

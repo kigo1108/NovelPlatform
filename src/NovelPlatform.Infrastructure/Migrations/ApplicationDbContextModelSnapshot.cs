@@ -150,6 +150,52 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.ToTable("ChapterPurchases", (string)null);
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.Comment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("ChapterId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid>("NovelId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChapterId");
+
+                    b.HasIndex("NovelId");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("Comments", (string)null);
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.FileStorage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -259,6 +305,9 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Property<Guid>("AuthorId")
                         .HasColumnType("char(36)");
 
+                    b.Property<double>("AverageRating")
+                        .HasColumnType("double");
+
                     b.Property<Guid?>("CoverFileId")
                         .HasColumnType("char(36)");
 
@@ -287,6 +336,9 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
+
+                    b.Property<int>("TotalReviews")
+                        .HasColumnType("int");
 
                     b.Property<int>("TotalViews")
                         .HasColumnType("int");
@@ -354,6 +406,46 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("NovelBookmark", (string)null);
+                });
+
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.NovelReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid>("NovelId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NovelId", "CreatedBy")
+                        .IsUnique();
+
+                    b.ToTable("NovelReviews", (string)null);
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Permission", b =>
@@ -810,6 +902,31 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.Comment", b =>
+                {
+                    b.HasOne("NovelPlatform.Domain.Entities.Chapter", "Chapter")
+                        .WithMany("Comments")
+                        .HasForeignKey("ChapterId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
+                        .WithMany("Comments")
+                        .HasForeignKey("NovelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NovelPlatform.Domain.Entities.Comment", "Parent")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Chapter");
+
+                    b.Navigation("Novel");
+
+                    b.Navigation("Parent");
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.FileStorage", b =>
                 {
                     b.HasOne("NovelPlatform.Domain.Entities.User", "UploadedBy")
@@ -861,6 +978,17 @@ namespace NovelPlatform.Infrastructure.Migrations
                 {
                     b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
                         .WithMany()
+                        .HasForeignKey("NovelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Novel");
+                });
+
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.NovelReview", b =>
+                {
+                    b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
+                        .WithMany("Reviews")
                         .HasForeignKey("NovelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -979,9 +1107,23 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Navigation("Novels");
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.Chapter", b =>
+                {
+                    b.Navigation("Comments");
+                });
+
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.Comment", b =>
+                {
+                    b.Navigation("Replies");
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Novel", b =>
                 {
                     b.Navigation("Chapters");
+
+                    b.Navigation("Comments");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Role", b =>
