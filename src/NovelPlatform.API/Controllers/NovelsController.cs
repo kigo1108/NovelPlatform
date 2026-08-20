@@ -32,7 +32,7 @@ namespace NovelPlatform.API.Controllers
             return BadRequest(result.Error);
         }
         [Authorize(Policy = "RequireRootRole")]
-        [HttpGet("amin")]
+        [HttpGet("ad    min")]
         [SwaggerOperation(Summary = "Lấy danh sách tiểu thuyết (Dành riêng cho Admin)", Description = "Admin Lấy danh sách truyện có phân trang và tìm kiếm")]
         public async Task<IActionResult> AdminGetNovels([FromQuery] GetAdminNovelsQuery query)
         {

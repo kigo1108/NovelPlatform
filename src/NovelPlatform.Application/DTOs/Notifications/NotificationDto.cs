@@ -1,4 +1,5 @@
 ﻿using NovelPlatform.Domain.Entities;
+using NovelPlatform.Domain.Enums;
 
 namespace NovelPlatform.Application.DTOs.Notifications
 {
@@ -8,6 +9,7 @@ namespace NovelPlatform.Application.DTOs.Notifications
         string Title,
         string Message,
         bool IsRead,
+        NotificationType type,
         DateTime CreateDate
     )
     {
@@ -19,6 +21,7 @@ namespace NovelPlatform.Application.DTOs.Notifications
                 Title : entity.Title,
                 Message : entity.Message,
                 IsRead : entity.IsRead,
+                type : entity.NotificationType,
                 CreateDate : entity.CreatedDate
             );
         }

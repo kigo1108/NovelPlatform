@@ -49,7 +49,7 @@ namespace NovelPlatform.Application.Features.Authors.Commands.CreateAuthor
                 Status = AuthorStatus.Pending,
             };
             await _authorRepo.AddAsync(newAuthor, ct);
-            await _authorRepo.SaveChangesAsync();
+            await _authorRepo.SaveChangesAsync(ct);
 
             // Gửi thông báo đăng kí tác giả
             await _notificationService.SendNotificationToUserAsync(newAuthor.CreatedBy!.Value, "Đăng ký tác giả thành công", "Bạn đã đăng ký tác giả thành công. Vui lòng chờ xét duyệt.",NotificationType.Account, ct);

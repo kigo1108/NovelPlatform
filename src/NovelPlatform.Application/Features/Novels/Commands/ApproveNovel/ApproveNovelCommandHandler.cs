@@ -29,7 +29,7 @@ namespace NovelPlatform.Application.Features.Novels.Commands.ApproveNovel
             novel.IsApproved = request.IsApproved;
             await _novelRepo.SaveChangesAsync(ct);
             var updatedNovel = await _novelRepo.GetNovelWithDetailsAsync(novel.Id, ct);
-            await _notificationService.SendNotificationToUserAsync(novel.Author!.CreatedBy!.Value, "Tiểu thuyết đã được phê duyệt", $"Chúc mừng, truyện {novel.Title} của bạn đã được duyệt",
+            await _notificationService.SendNotificationToUserAsync(novel.UploaderId, "Tiểu thuyết đã được phê duyệt", $"Chúc mừng, truyện {novel.Title} của bạn đã được duyệt",
                 NotificationType.Novel,ct);
             return Result<NovelDto>.Ok(NovelDto.MapToDto(updatedNovel!));
         }
