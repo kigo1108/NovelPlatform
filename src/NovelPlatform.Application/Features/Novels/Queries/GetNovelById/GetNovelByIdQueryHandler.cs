@@ -1,5 +1,6 @@
 using MediatR;
 using NovelPlatform.Application.DTOs.Novels;
+using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
@@ -11,10 +12,12 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovelById
     public class GetNovelByIdQueryHandler : IRequestHandler<GetNovelByIdQuery, Result<NovelDto>>
     {
         private readonly INovelRepo _novelRepo;
+        private readonly ICurrentUserContext _currentUserContext;
 
-        public GetNovelByIdQueryHandler(INovelRepo novelRepo)
+        public GetNovelByIdQueryHandler(INovelRepo novelRepo, ICurrentUserContext currentUserContext)
         {
             _novelRepo = novelRepo;
+            _currentUserContext = currentUserContext;
         }
 
         public async Task<Result<NovelDto>> Handle(GetNovelByIdQuery request, CancellationToken ct)
@@ -23,6 +26,12 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovelById
             if (novel == null)
             {
                 return Result<NovelDto>.Fail(new Error(ErrorCode.NotFound, "Không tìm thấy tiểu thuyết."));
+            }
+            if (novel.IsApproved == false)
+            {
+                var userId = _currentUserContext.UserId; 
+                if (userId == null) return Result<NovelDto>.Fail(new Error(ErrorCode.UserNotLoggedIn, "Người dùng chưa đăng nhập"));
+                if (novel.CreatedBy != userId.Value) return Result<NovelDto>.Fail(new Error(ErrorCode.CantReadInfoNovel, "Bạn không thể xem thông tin tiểu thuyết của người khác"));
             }
 
             return Result<NovelDto>.Ok(NovelDto.MapToDto(novel));

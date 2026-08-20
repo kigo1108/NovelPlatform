@@ -29,6 +29,7 @@ namespace NovelPlatform.API.Extensions
             {
                 // Role-based policy dự phòng (nếu muốn dùng theo Role)                                         
                 options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
+                options.AddPolicy("RequireRootRole", policy => policy.RequireRole("Root"));
 
                 // Permission-based policies                                                                    
                 options.AddPolicy("CanApproveNovel", policy =>

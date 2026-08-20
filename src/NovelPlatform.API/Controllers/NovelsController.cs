@@ -24,13 +24,31 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpGet]
-        [SwaggerOperation(Summary = "Lấy danh sách tiểu thuyết", Description = "Lấy danh sách truyện có phân trang và tìm kiếm")]
-        public async Task<IActionResult> GetNovels([FromQuery] GetNovelsQuery query)
+        [SwaggerOperation(Summary = "Lấy danh sách tiểu thuyết mở", Description = "Lấy danh sách truyện mở có phân trang và tìm kiếm")]
+        public async Task<IActionResult> GetNovelsPublic([FromQuery] GetNovelsPublicQuery query)
         {
             var result = await _mediator.Send(query);
             if (result.IsSuccess) return Ok(result.Data);
             return BadRequest(result.Error);
         }
+        [Authorize(Policy = "RequireRootRole")]
+        [HttpGet("amin")]
+        [SwaggerOperation(Summary = "Lấy danh sách tiểu thuyết (Dành riêng cho Admin)", Description = "Admin Lấy danh sách truyện có phân trang và tìm kiếm")]
+        public async Task<IActionResult> AdminGetNovels([FromQuery] GetAdminNovelsQuery query)
+        {
+            var result = await _mediator.Send(query);
+            if (result.IsSuccess) return Ok(result.Data);
+            return BadRequest(result.Error);
+        }
+        [HttpGet("me")]
+        [SwaggerOperation(Summary = "Lấy danh sách tiểu thuyết của bản thân", Description = "Lấy danh sách truyện của bản thân có phân trang và tìm kiếm")]
+        public async Task<IActionResult> GetMyNovels([FromQuery] GetMyNovelsQuery query)
+        {
+            var result = await _mediator.Send(query);
+            if (result.IsSuccess) return Ok(result.Data);
+            return BadRequest(result.Error);
+        }
+
 
         [HttpGet("{id}")]
         [SwaggerOperation(Summary = "Lấy chi tiết tiểu thuyết", Description = "Lấy thông tin chi tiết của một tiểu thuyết theo ID")]
