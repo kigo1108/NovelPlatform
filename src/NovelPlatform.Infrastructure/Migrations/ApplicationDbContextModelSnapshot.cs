@@ -337,6 +337,9 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int>("TotalChapters")
+                        .HasColumnType("int");
+
                     b.Property<int>("TotalReviews")
                         .HasColumnType("int");
 

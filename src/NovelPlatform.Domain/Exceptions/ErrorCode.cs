@@ -114,6 +114,8 @@ namespace NovelPlatform.Domain.Exceptions
         CantReadChapter = 6010,
         [Description("Bạn không có quyền công bố chương này")]
         CantPublishChapter = 6011,
+        [Description("Bạn không có quyền xóa chương này")]
+        CantDeleteChapter = 6012,
 
         // Wallet
         [Description("Ví không tồn tại")]
@@ -142,5 +144,6 @@ namespace NovelPlatform.Domain.Exceptions
         InvalidRating = 10004,
         [Description("Không thể cập nhật đánh giá của người khác")]
         CantUpdateReviewOtherUser = 10005,
+        
     }
 }

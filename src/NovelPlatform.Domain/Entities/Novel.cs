@@ -26,8 +26,22 @@ namespace NovelPlatform.Domain.Entities
         // Cờ kiểm duyệt của Admin (Mặc định tạo ra là chưa duyệt)
         public bool IsApproved { get; set; } = false;
 
-        public double AverageRating { get; set; } = 0;
-        public int TotalReviews { get; set; } = 0;
+        // Aggregate properties
+        public double AverageRating { get; private set; } = 0;
+        public int TotalReviews { get; private set; } = 0;
+        public int TotalChapters { get; private set; } = 0;
+
+        // Domain Methods
+        public void IncrementChapterCount()
+        {
+            TotalChapters++;
+        }
+
+        public void DecrementChapterCount()
+        {
+            if (TotalChapters > 0)
+                TotalChapters--;
+        }
 
         public ICollection<Chapter> Chapters { get; set; } = new List<Chapter>();
         public ICollection<NovelReview> Reviews { get; set; } = new List<NovelReview>();

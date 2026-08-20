@@ -150,5 +150,19 @@ namespace NovelPlatform.API.Controllers
                 return BadRequest(result.Error);
             }
         }
+
+        [HttpDelete("chapters/{chapterId}")]
+        [Authorize]
+        [SwaggerOperation(Summary = "Xoá chương", Description = "Xoá mềm một chương. Nếu chương đang Published thì sẽ giảm bộ đếm của truyện.")]
+        public async Task<IActionResult> DeleteChapter(Guid chapterId)
+        {
+            var command = new NovelPlatform.Application.Features.Chapters.Commands.DeleteChapter.DeleteChapterCommand(chapterId);
+            var result = await _mediator.Send(command);
+            if (result.IsSuccess)
+            {
+                return Ok();
+            }
+            return BadRequest(result.Error);
+        }
     }
 }
