@@ -20,7 +20,7 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         {
             return await _dbSet.AnyAsync(a => a.Id == id, cancellationToken);
         }
-        public async Task<(List<Novel> Items, int TotalCount)> GetNovelsPagingAsync(int pageNumber, int pageSize, Guid? authorId, NovelStatus? status,bool IsApproved, string? searchKeyword, CancellationToken ct = default)
+        public async Task<(List<Novel> Items, int TotalCount)> GetNovelsPagingAsync(int pageNumber, int pageSize, Guid? authorId,Guid? CreateBy, NovelType? type, NovelStatus? status,bool? IsApproved, string? searchKeyword, CancellationToken ct = default)
         {
             var query = _context.Set<Novel>()
                 .Include(x => x.Author)
@@ -32,6 +32,14 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             {
                 query = query.Where(x => x.AuthorId == authorId.Value);
             }
+            if (CreateBy.HasValue)
+            {
+                query = query.Where(x => x.CreatedBy == CreateBy.Value);
+            }
+            if (type.HasValue)
+            {
+                query = query.Where(x => x.Type == type.Value);
+            }
 
             if (status.HasValue)
             {
@@ -42,7 +50,10 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             {
                 query = query.Where(x => x.Title.Contains(searchKeyword));
             }
-            query = query.Where(x => x.IsApproved == IsApproved);
+            if (IsApproved.HasValue)
+            {
+                query = query.Where(x => x.IsApproved == IsApproved);
+            }
 
             var totalCount = await query.CountAsync(ct);
             var items = await query.OrderByDescending(x => x.CreatedDate)

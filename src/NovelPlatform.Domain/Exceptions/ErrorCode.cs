@@ -60,6 +60,8 @@ namespace NovelPlatform.Domain.Exceptions
         CantEditNovel = 3004,
         [Description("Tiểu thuyết không tồn tại")]
         NovelNotFound = 3005,
+        [Description("Bạn không thể xem thông tin tiểu thuyết của người khác")]
+        CantReadInfoNovel = 3006,
 
         // Author
         [Description("Trạng thái duyệt không hợp lệ")]

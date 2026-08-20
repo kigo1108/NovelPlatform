@@ -6,12 +6,13 @@ using System;
 
 namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
 {
-    public record GetNovelsQuery(
+    public record GetAdminNovelsQuery(
         int PageNumber = 1,
         int PageSize = 10,
         Guid? AuthorId = null,
+        NovelType? type = null,
         NovelStatus? Status = null,
-        bool IsApproved = true,
+        bool? isApproved = null,
         string? SearchKeyword = null
     ) : IRequest<Result<ResultPaging<NovelDto>>>;
 }
