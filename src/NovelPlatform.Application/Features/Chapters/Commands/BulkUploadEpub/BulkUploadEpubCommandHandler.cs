@@ -89,7 +89,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.BulkUploadEpub
                     ChapterNumber = nextChapter,
                     Title = chapterTitle,
                     Price = request.PricePerChapter,
-                    Status = ChapterStatus.Published,
+                    Status = ChapterStatus.Draft,
                 };
                 
                 var objectName = $"chapters/{request.NovelId}/{newChapter.Id}.txt";
