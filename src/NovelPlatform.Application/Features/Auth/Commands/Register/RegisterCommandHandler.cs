@@ -36,7 +36,7 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Gu
             Email = cmd.Email,
         };
         await _userRepo.AddAsync(user);
-        await _userRepo.SaveChangesAsync();
+        await _userRepo.SaveChangesAsync(ct);
         return Result<Guid>.Ok(user.Id);
     }
 }

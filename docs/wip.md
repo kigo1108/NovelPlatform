@@ -187,13 +187,15 @@
 - `✅` `DELETE /api/v1/novels/{novelId}/reviews/{reviewId}` - Xoá đánh giá
 
 ## Đang làm (Dừng ở đây)
-- **Task hiện tại**: Đã tạo các Entity (`NovelReview`, `Comment`), EF Configurations, DB Context, thêm cột `AverageRating`, `TotalReviews` vào `Novel`. Đã setup khung sườn rỗng (Commands/Handler, Validator, Controllers). Đang chờ Lập trình viên viết logic.
-- File cần sửa tiếp theo: 
-  - `CreateNovelReviewCommandValidator.cs`
-  - `CreateNovelReviewCommandHandler.cs`
-  - Bổ sung `INovelReviewRepo`, `ICommentRepo` nếu cần.
-  - Sửa `ReviewsController.cs`.
+- **Task hiện tại**: Đã hoàn thành đợt 1 & 2 của quá trình bảo trì (Sprint 10): 
+  - Fix bug phân quyền Admin (Dùng `HasPermission("novel.manage")` thay vì Role).
+  - Fix crash khi khách vãng lai gọi API Chapter.
+  - Fix typo route `admin`.
+  - Fix NullReferenceException khi duyệt truyện (Đã chuyển sang gửi thông báo cho `UploaderId`).
+  - Bổ sung CancellationToken.
+  - Bổ sung `AverageRating`, `TotalReviews` vào `NovelDto`.
+  - Chuyển `UserProfileDto` thành `record`.
 
 ## Bước tiếp theo (Next Steps)
-- Developer: Tiến hành code logic bên trong các hàm Handle, viết Validator và hoàn thiện Endpoint `POST /api/v1/novels/{novelId}/reviews`.
-- Mentor AI: Bám sát theo dõi, review code khi Lập trình viên hoàn thành.
+- Developer: Xem xét bắt đầu Đợt 3 của Audit Report (Triển khai hệ thống Thể loại Genre/Tag, bổ sung API xem số dư Ví, Update/Delete Chapter, Comment).
+- Mentor AI: Bám sát theo dõi, tạo kế hoạch và khung sườn khi Lập trình viên yêu cầu.

@@ -31,7 +31,12 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovelById
             {
                 var userId = _currentUserContext.UserId; 
                 if (userId == null) return Result<NovelDto>.Fail(new Error(ErrorCode.UserNotLoggedIn, "Người dùng chưa đăng nhập"));
-                if (novel.CreatedBy != userId.Value) return Result<NovelDto>.Fail(new Error(ErrorCode.CantReadInfoNovel, "Bạn không thể xem thông tin tiểu thuyết của người khác"));
+                
+                bool canManage = _currentUserContext.HasPermission("novel.manage") || _currentUserContext.HasPermission("novel.approve");
+                if (novel.UploaderId != userId.Value && !canManage) 
+                {
+                    return Result<NovelDto>.Fail(new Error(ErrorCode.CantReadInfoNovel, "Bạn không thể xem thông tin tiểu thuyết của người khác khi chưa được duyệt"));
+                }
             }
 
             return Result<NovelDto>.Ok(NovelDto.MapToDto(novel));

@@ -25,7 +25,7 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChaptersByNovel
         {
             var userId = _currentUserContext.UserId;
             var (items, total) = await _chapterRepo.GetPageAsync(
-                userId!.Value,
+                userId,
                 request.NovelId,
                 request.Keyword,
                 request.Page,

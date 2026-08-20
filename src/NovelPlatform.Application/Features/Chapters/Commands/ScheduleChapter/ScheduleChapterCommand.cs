@@ -36,7 +36,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.ScheduleChapter
 
             _jobSchedulerService.SchedulePublishChapterJob(request.ChapterId, request.ScheduledDate);
             
-            await _chapterRepo.SaveChangesAsync();
+            await _chapterRepo.SaveChangesAsync(cancellationToken);
             
             return Result.Ok();
         }

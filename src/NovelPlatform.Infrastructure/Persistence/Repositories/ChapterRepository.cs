@@ -47,12 +47,12 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             return (items, total);
         }
 
-        public async Task<Chapter?> GetChapterForReadAsync(Guid chapterId, Guid userId, CancellationToken cancellationToken = default)
+        public async Task<Chapter?> GetChapterForReadAsync(Guid chapterId, Guid? userId, CancellationToken cancellationToken = default)
         {
             return await _dbSet.AsNoTracking()
                 .Where(c => c.Id == chapterId)
                 .Where(c =>
-                (c.Status == ChapterStatus.Published) || c.CreatedBy == userId)
+                (c.Status == ChapterStatus.Published) || (userId.HasValue && c.CreatedBy == userId.Value))
                 .FirstOrDefaultAsync(cancellationToken);
         }
 

@@ -29,7 +29,13 @@ namespace NovelPlatform.Application.Features.Novels.Commands.DeleteNovel
             }
 
             var userId = _currentUser.UserId;
-            if (userId == null || novel.UploaderId != userId.Value)
+            if (userId == null)
+            {
+                return Result<bool>.Fail(new Error(ErrorCode.CantEditNovel, "Bạn không có quyền xoá truyện của người khác."));
+            }
+
+            bool canManage = _currentUser.HasPermission("novel.manage") || _currentUser.HasPermission("novel.approve");
+            if (novel.UploaderId != userId.Value && !canManage)
             {
                 return Result<bool>.Fail(new Error(ErrorCode.CantEditNovel, "Bạn không có quyền xoá truyện của người khác."));
             }
