@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
@@ -21,13 +21,14 @@ namespace NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelBookm
             _bookmarkrepo = bookmarkrepo;
             _novelRepo = novelRepo;
         }
+
         public async Task<Result> Handle(ToggleNovelBookmarkCommand request, CancellationToken cancellationToken)
         {
             var userId = _currentUserContext.UserId;
             if (userId == null) return Result.Fail(new Error(ErrorCode.UserNotLoggedIn, "Người dùng chưa đăng nhập"));
-            var isNovelExist = await _novelRepo.ExistsAsync(request.NovelId, cancellationToken);
+            var novel = await _novelRepo.GetByIdAsync(request.NovelId, cancellationToken);
 
-            if (!isNovelExist)
+            if (novel == null)
             {
                 return Result.Fail(new Error(ErrorCode.NotFound, "Bộ truyện không tồn tại."));
             }
@@ -40,11 +41,12 @@ namespace NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelBookm
                     NovelId = request.NovelId,
                 };
                 await _bookmarkrepo.AddAsync(newbookmark);
-                
+                novel.IncrementBookmark();
             }
             else
             {
-                bookmark.ReceiveNotification = !bookmark.ReceiveNotification;
+                novel.DecrementBookmark();
+                _bookmarkrepo.Delete(bookmark);
             }
             await _bookmarkrepo.SaveChangesAsync();
             return Result.Ok();

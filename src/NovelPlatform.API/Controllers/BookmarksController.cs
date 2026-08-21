@@ -44,5 +44,18 @@ namespace NovelPlatform.API.Controllers
             }
             return BadRequest(result.Error);
         }
+
+        [HttpPatch("novels/{novelId}/notifications")]
+        [SwaggerOperation(Summary = "Bật/Tắt thông báo cho truyện đã lưu", Description = "Bật hoặc tắt chuông thông báo khi có chương mới. Truyện bắt buộc phải nằm trong tủ sách.")]
+        public async Task<IActionResult> ToggleNotification(Guid novelId)
+        {
+            var command = new NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelNotification.ToogleNovelNotificationCommand(novelId);
+            var result = await _mediator.Send(command);
+            if (result.IsSuccess)
+            {
+                return Ok();
+            }
+            return BadRequest(result.Error);
+        }
     }
 }

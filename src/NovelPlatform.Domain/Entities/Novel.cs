@@ -25,11 +25,20 @@ namespace NovelPlatform.Domain.Entities
         
         // Cờ kiểm duyệt của Admin (Mặc định tạo ra là chưa duyệt)
         public bool IsApproved { get; set; } = false;
+        public string? RejectionReason { get; set; }
 
-        // Aggregate properties
+        public string? Slug { get; set; }
+
+        // Thống kê đếm (Aggregate properties)
         public double AverageRating { get; private set; } = 0;
         public int TotalReviews { get; private set; } = 0;
         public int TotalChapters { get; private set; } = 0;
+        public int TotalBookmarks { get; private set; } = 0;
+
+        // Caching thông tin chương mới nhất
+        public string? LatestChapterTitle { get; private set; }
+        public int? LatestChapterNumber { get; private set; }
+        public DateTime? LatestChapterDate { get; private set; }
 
         // Domain Methods
         public void IncrementChapterCount()
@@ -41,6 +50,24 @@ namespace NovelPlatform.Domain.Entities
         {
             if (TotalChapters > 0)
                 TotalChapters--;
+        }
+
+        public void IncrementBookmark()
+        {
+            TotalBookmarks++;
+        }
+
+        public void DecrementBookmark()
+        {
+            if (TotalBookmarks > 0)
+                TotalBookmarks--;
+        }
+
+        public void UpdateLatestChapter(string title, int chapterNumber, DateTime date)
+        {
+            LatestChapterTitle = title;
+            LatestChapterNumber = chapterNumber;
+            LatestChapterDate = date;
         }
 
         public ICollection<Chapter> Chapters { get; set; } = new List<Chapter>();

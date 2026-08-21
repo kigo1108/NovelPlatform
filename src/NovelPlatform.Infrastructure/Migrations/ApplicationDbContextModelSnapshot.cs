@@ -327,6 +327,21 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime?>("LatestChapterDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("LatestChapterNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LatestChapterTitle")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Slug")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -336,6 +351,9 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
+
+                    b.Property<int>("TotalBookmarks")
+                        .HasColumnType("int");
 
                     b.Property<int>("TotalChapters")
                         .HasColumnType("int");

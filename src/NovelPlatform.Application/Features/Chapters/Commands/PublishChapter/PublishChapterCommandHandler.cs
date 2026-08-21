@@ -22,6 +22,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.PublishChapter
             _jobSchedulerService = jobSchedulerService;
             _novelRepo = novelRepo;
         }
+
         public async Task<Result> Handle(PublishChapterCommand request, CancellationToken cancellationToken)
         {
             var userId = _currentUserContext.UserId;
@@ -33,6 +34,10 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.PublishChapter
             var novel = await _novelRepo.GetByIdAsync(chapter.NovelId);
             if (novel == null) return Result.Fail(new Error(ErrorCode.NovelNotFound, "truyện không tồn tại"));
             novel.IncrementChapterCount();
+            if (novel.LatestChapterNumber == null || chapter.ChapterNumber >= novel.LatestChapterNumber)
+            {
+                novel.UpdateLatestChapter(chapter.Title, chapter.ChapterNumber, DateTime.UtcNow);
+            }
             await _chapterRepo.SaveChangesAsync(cancellationToken);
             _jobSchedulerService.EnqueueSendChapterNotificationJob(request.ChapterId);
             return Result.Ok();

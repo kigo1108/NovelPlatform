@@ -60,5 +60,14 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         {
             return await _dbSet.Include(c => c.Novel).FirstOrDefaultAsync(c => c.Id == chapterId, ct);
         }
+
+        public async Task<Chapter?> GetLatestPublishedChapterAsync(Guid NovelId, CancellationToken cancellationToken = default)
+        {
+            return await _dbSet.AsNoTracking()
+                .Where(c=> c.NovelId == NovelId)
+                .Where(c=> c.Status == ChapterStatus.Published)
+                .OrderByDescending(c=> c.ChapterNumber)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
     }
 }
