@@ -39,6 +39,18 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.DeleteChapter
                 var novel = await _novelRepo.GetByIdAsync(chapter.NovelId);
                 if (novel == null) return Result.Fail(new Error(ErrorCode.NovelNotFound, "truyện không tồn tại"));
                 novel.DecrementChapterCount();
+                if (chapter.ChapterNumber == novel.LatestChapterNumber)
+                {
+                    var newLatest = await _chapterRepo.GetLatestPublishedChapterAsync(novel.Id);
+                    if (newLatest == null)
+                    {
+                        novel.UpdateLatestChapter("", 0,DateTime.UtcNow);
+                    }
+                    else
+                    {
+                        novel.UpdateLatestChapter(newLatest.Title,newLatest.ChapterNumber, DateTime.UtcNow);
+                    }
+                }
             }
             
             chapter.IsDeleted = true;

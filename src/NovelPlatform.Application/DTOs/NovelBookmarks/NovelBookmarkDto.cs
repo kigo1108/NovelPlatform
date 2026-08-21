@@ -1,4 +1,6 @@
-﻿using NovelPlatform.Domain.Entities;
+using NovelPlatform.Application.DTOs.Novels;
+using NovelPlatform.Domain.Entities;
+using System;
 
 namespace NovelPlatform.Application.DTOs.BookMark
 {
@@ -6,22 +8,19 @@ namespace NovelPlatform.Application.DTOs.BookMark
         Guid Id,
         Guid UserId,
         Guid NovelId,
-        string NovelTitle,
+        NovelDto Novel,
         bool ReceiveNotification
     )
     {
-    public static NovelBookmarkDto MapToDto(NovelBookmark enity, string novelTitle = "")
-    {
-        return new NovelBookmarkDto(
-            Id: enity.Id,
-            UserId: enity.UserId,
-            NovelId: enity.NovelId,
-            NovelTitle: novelTitle,
-            ReceiveNotification: enity.ReceiveNotification
+        public static NovelBookmarkDto MapToDto(NovelBookmark entity, Novel novelEntity)
+        {
+            return new NovelBookmarkDto(
+                Id: entity.Id,
+                UserId: entity.UserId,
+                NovelId: entity.NovelId,
+                Novel: NovelDto.MapToDto(novelEntity),
+                ReceiveNotification: entity.ReceiveNotification
             );
+        }
     }
-}
-    
-    
-    
 }
