@@ -78,6 +78,7 @@ namespace NovelPlatform.Infrastructure
             services.AddScoped<INotificationRepo, NotificationRepository>();
             services.AddScoped<INovelBookmarkRepo, NovelBookmarkRepository>();
             services.AddScoped<INovelReviewRepo, NovelReviewRepository>();
+            services.AddScoped<IGenreRepo, GenreRepository>();
             services.AddScoped<ICacheService, RedisCacheService>();
             services.AddScoped<IStorageService, MinIOService>();
             services.AddScoped<IVNPayService, VNPayService>();

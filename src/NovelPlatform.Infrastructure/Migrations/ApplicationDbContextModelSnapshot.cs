@@ -251,6 +251,52 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.ToTable("FileStorages", (string)null);
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.Genre", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<Guid>("NovelGenreId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Genres", (string)null);
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -335,6 +381,9 @@ namespace NovelPlatform.Infrastructure.Migrations
 
                     b.Property<string>("LatestChapterTitle")
                         .HasColumnType("longtext");
+
+                    b.Property<Guid>("NovelGenreId")
+                        .HasColumnType("char(36)");
 
                     b.Property<string>("RejectionReason")
                         .HasColumnType("longtext");
@@ -427,6 +476,21 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("NovelBookmark", (string)null);
+                });
+
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.NovelGenre", b =>
+                {
+                    b.Property<Guid>("NovelId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("GenreId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("NovelId", "GenreId");
+
+                    b.HasIndex("GenreId");
+
+                    b.ToTable("NovelGenres", (string)null);
                 });
 
             modelBuilder.Entity("NovelPlatform.Domain.Entities.NovelReview", b =>
@@ -1006,6 +1070,25 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Navigation("Novel");
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.NovelGenre", b =>
+                {
+                    b.HasOne("NovelPlatform.Domain.Entities.Genre", "Genre")
+                        .WithMany("NovelGenres")
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
+                        .WithMany("NovelGenres")
+                        .HasForeignKey("NovelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Genre");
+
+                    b.Navigation("Novel");
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.NovelReview", b =>
                 {
                     b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
@@ -1138,11 +1221,18 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Navigation("Replies");
                 });
 
+            modelBuilder.Entity("NovelPlatform.Domain.Entities.Genre", b =>
+                {
+                    b.Navigation("NovelGenres");
+                });
+
             modelBuilder.Entity("NovelPlatform.Domain.Entities.Novel", b =>
                 {
                     b.Navigation("Chapters");
 
                     b.Navigation("Comments");
+
+                    b.Navigation("NovelGenres");
 
                     b.Navigation("Reviews");
                 });

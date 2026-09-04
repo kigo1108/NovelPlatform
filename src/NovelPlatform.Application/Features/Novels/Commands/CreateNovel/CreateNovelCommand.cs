@@ -3,6 +3,7 @@ using NovelPlatform.Application.DTOs.Novels;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Enums;
 using System;
+using System.ComponentModel;
 
 namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
 {
@@ -11,6 +12,7 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
         string? Description,
         Guid? AuthorID,
         NovelType NovelType,
-        Guid? CoverFileId
+        Guid? CoverFileId,
+        List<Guid> GenreIds
     ) : IRequest<Result<NovelDto>>;
 }

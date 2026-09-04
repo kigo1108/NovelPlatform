@@ -150,6 +150,12 @@
 - `✅` `POST /api/v1/wallets/topup` - Tạo URL thanh toán nạp tiền qua VNPay
 - `✅` `GET /api/v1/wallets/vnpay-ipn` - Webhook nhận kết quả thanh toán từ VNPay
 
+### Genre Service (Sprint 10)
+- `✅` `GET /api/v1/genres` - Lấy danh sách thể loại
+- `✅` `POST /api/v1/genres` - Tạo thể loại (Admin)
+- `✅` `PUT /api/v1/genres/{id}` - Cập nhật thể loại (Admin)
+- `✅` `DELETE /api/v1/genres/{id}` - Xoá thể loại (Admin)
+
 ### Chapter Service (Sprint 3)
 - `✅` `POST /api/v1/novels/{id}/chapters` (T2.8) - Tạo chương mới (Nhập chữ)
 - `✅` `POST /api/v1/novels/{id}/chapters/upload` (T2.8) - Tạo chương mới (Upload file txt)
@@ -187,15 +193,10 @@
 - `✅` `DELETE /api/v1/novels/{novelId}/reviews/{reviewId}` - Xoá đánh giá
 
 ## Đang làm (Dừng ở đây)
-- **Task hiện tại**: Đã hoàn thành đợt 1 & 2 của quá trình bảo trì (Sprint 10): 
-  - Fix bug phân quyền Admin (Dùng `HasPermission("novel.manage")` thay vì Role).
-  - Fix crash khi khách vãng lai gọi API Chapter.
-  - Fix typo route `admin`.
-  - Fix NullReferenceException khi duyệt truyện (Đã chuyển sang gửi thông báo cho `UploaderId`).
-  - Bổ sung CancellationToken.
-  - Bổ sung `AverageRating`, `TotalReviews` vào `NovelDto`.
-  - Chuyển `UserProfileDto` thành `record`.
+- **Task hiện tại**: Đã hoàn thành đợt 1 & 2 của quá trình bảo trì (Sprint 10). Đang tiến hành Đợt 3.
+  - [x] Tạo Entity `Genre` và `NovelGenre` (Many-to-Many).
+  - [x] Triển khai API CRUD cho Thể loại (Admin).
+  - [x] Cập nhật luồng Create/Update Novel để gán Thể loại (`GenreIds`).
 
 ## Bước tiếp theo (Next Steps)
-- Developer: Xem xét bắt đầu Đợt 3 của Audit Report (Triển khai hệ thống Thể loại Genre/Tag, bổ sung API xem số dư Ví, Update/Delete Chapter, Comment).
-- Mentor AI: Bám sát theo dõi, tạo kế hoạch và khung sườn khi Lập trình viên yêu cầu.
+- Developer & Mentor: Tiếp tục các hạng mục còn lại của Đợt 3 (Bổ sung API xem số dư Ví, Update/Delete Chapter, Comment).

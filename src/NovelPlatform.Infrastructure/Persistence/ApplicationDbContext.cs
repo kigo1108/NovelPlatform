@@ -26,6 +26,8 @@ namespace NovelPlatform.Infrastructure.Persistence
         public DbSet<NovelBookmark> NovelBookmarks => Set<NovelBookmark>();
         public DbSet<NovelReview> NovelReviews => Set<NovelReview>();
         public DbSet<Comment> Comments => Set<Comment>();
+        public DbSet<Genre> Genres => Set<Genre>();
+        public DbSet<NovelGenre> NovelGenres => Set<NovelGenre>();
 
         // RBAC
         public DbSet<Permission> Permissions => Set<Permission>();

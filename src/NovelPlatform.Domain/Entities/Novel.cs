@@ -16,7 +16,8 @@ namespace NovelPlatform.Domain.Entities
         public Author? Author { get; set; }
 
         public NovelType Type { get; set; }
-
+        public Guid NovelGenreId { get; set; }
+        public ICollection<NovelGenre> NovelGenres { get; set; } = new List<NovelGenre>();
         public Guid? CoverFileId { get; set; }
         public FileStorage? CoverFile { get; set; }
 

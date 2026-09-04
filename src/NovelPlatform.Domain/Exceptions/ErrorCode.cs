@@ -144,6 +144,10 @@ namespace NovelPlatform.Domain.Exceptions
         InvalidRating = 10004,
         [Description("Không thể cập nhật đánh giá của người khác")]
         CantUpdateReviewOtherUser = 10005,
+
+        // Genre
+        [Description("không tìm thấy thể loại")]
+        GenreNotFound = 11001
         
     }
 }
