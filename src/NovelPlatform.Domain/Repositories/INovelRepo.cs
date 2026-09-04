@@ -14,5 +14,6 @@ namespace NovelPlatform.Domain.Repositories
         Task<(List<Novel> Items, int TotalCount)> GetNovelsPagingAsync(int pageNumber, int pageSize, Guid? authorId,Guid? CreateBy, NovelType? type,  NovelStatus? status,bool? IsApproved, string? searchKeyword, CancellationToken ct = default);
         Task<Novel?> GetNovelWithDetailsAsync(Guid id, CancellationToken ct = default);
         Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
+        Task<bool> IsUploader(Guid NovelId, Guid UserId, CancellationToken ct = default);
     }
 }

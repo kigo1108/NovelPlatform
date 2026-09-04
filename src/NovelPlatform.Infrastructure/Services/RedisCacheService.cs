@@ -36,5 +36,10 @@ namespace NovelPlatform.Infrastructure.Services
         {
             await _db.StringIncrementAsync(key);
         }
+
+        public async Task RemoveAsync(string key, CancellationToken ct = default)
+        {
+            await _db.KeyDeleteAsync(key);
+        }
     }
 }

@@ -116,6 +116,8 @@ namespace NovelPlatform.Domain.Exceptions
         CantPublishChapter = 6011,
         [Description("Bạn không có quyền xóa chương này")]
         CantDeleteChapter = 6012,
+        [Description("Bạn không có quyền cập nhật chương này")]
+        CantUpdateChapter = 6013,
 
         // Wallet
         [Description("Ví không tồn tại")]
