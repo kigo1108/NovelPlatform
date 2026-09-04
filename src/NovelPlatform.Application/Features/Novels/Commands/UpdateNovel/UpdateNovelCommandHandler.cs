@@ -2,6 +2,7 @@ using MediatR;
 using NovelPlatform.Application.DTOs.Novels;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
+using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
@@ -17,19 +18,21 @@ namespace NovelPlatform.Application.Features.Novels.Commands.UpdateNovel
         private readonly ICurrentUserContext _currentUser;
         private readonly IFileStorageRepo _fileStorageRepo;
         private readonly IAuthorRepo _authorRepo;
+        private readonly IGenreRepo _genreRepo;
 
         public UpdateNovelCommandHandler(INovelRepo novelRepo, ICurrentUserContext currentUser,
-            IFileStorageRepo fileStorageRepo, IAuthorRepo authorRepo)
+            IFileStorageRepo fileStorageRepo, IAuthorRepo authorRepo, IGenreRepo genreRepo)
         {
             _novelRepo = novelRepo;
             _currentUser = currentUser;
             _fileStorageRepo = fileStorageRepo;
             _authorRepo = authorRepo;
+            _genreRepo = genreRepo;
         }
 
         public async Task<Result<NovelDto>> Handle(UpdateNovelCommand request, CancellationToken ct)
         {
-            var novel = await _novelRepo.GetByIdAsync(request.Id, ct);
+            var novel = await _novelRepo.GetNovelWithDetailsAsync(request.Id, ct);
             if (novel == null)
             {
                 return Result<NovelDto>.Fail(new Error(ErrorCode.NotFound, "Không tìm thấy tiểu thuyết."));
@@ -57,7 +60,23 @@ namespace NovelPlatform.Application.Features.Novels.Commands.UpdateNovel
                     return Result<NovelDto>.Fail(new Error(ErrorCode.AuthorRequired, "Không thể thay đổi tác giả đối với tiểu thuyết gốc"));
                 }
             }
-                
+            if (request.GenreIds != null)
+            {
+                var uniqueListGenreIds = request.GenreIds.Distinct().ToList();
+                int existingCount = await _genreRepo.CountByIdAsync(uniqueListGenreIds);
+                if (uniqueListGenreIds.Count != existingCount) return Result<NovelDto>.Fail(new Error(ErrorCode.GenreNotFound, "Có Id thể loại không tồn tại trong hệ thống vui lòng kiểm tra lại danh sách id"));
+                novel.NovelGenres.Clear();
+
+                foreach (var genreId in uniqueListGenreIds)
+                {
+                    novel.NovelGenres.Add(new NovelGenre
+                    {
+                        NovelId = novel.Id,
+                        GenreId = genreId
+                    });
+                }
+            }
+
 
             novel.Title = request.Title?? novel.Title;
             novel.Description = request.Description?? novel.Description;

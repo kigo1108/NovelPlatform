@@ -1,0 +1,33 @@
+using MediatR;
+using NovelPlatform.Domain.Common;
+using NovelPlatform.Domain.Exceptions;
+using NovelPlatform.Domain.Repositories;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace NovelPlatform.Application.Features.Genres.Commands.DeleteGenre
+{
+    public class DeleteGenreCommandHandler : IRequestHandler<DeleteGenreCommand, Result>
+    {
+        private readonly IGenreRepo _genreRepo;
+
+        public DeleteGenreCommandHandler(IGenreRepo genreRepo)
+        {
+            _genreRepo = genreRepo;
+        }
+
+        public async Task<Result> Handle(DeleteGenreCommand request, CancellationToken cancellationToken)
+        {
+            var genre = await _genreRepo.GetByIdAsync(request.Id, cancellationToken);
+            if (genre == null)
+            {
+                return Result.Fail(new Error(ErrorCode.NotFound, "Thể loại không tồn tại."));
+            }
+
+            genre.IsDeleted = true;
+            await _genreRepo.SaveChangesAsync(cancellationToken);
+
+            return Result.Ok();
+        }
+    }
+}

@@ -71,7 +71,7 @@ namespace NovelPlatform.Application.Features.Wallets.Commands.VNPayIpn
                 
                 if (!isNewWallet)
                 {
-                    await _walletRepo.UpdateAsync(wallet, cancellationToken);
+                    _walletRepo.Update(wallet, cancellationToken);
                 }
                 var transaction = new WalletTransaction
                 {

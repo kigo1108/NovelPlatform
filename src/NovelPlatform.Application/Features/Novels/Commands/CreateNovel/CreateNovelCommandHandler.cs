@@ -8,6 +8,7 @@ using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
 using System;
+using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -21,10 +22,11 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
         private readonly IFileStorageRepo _fileStorageRepo;
         private readonly IUserRepo _userRepo;
         private readonly INotificationService _notificationService;
+        private readonly IGenreRepo _genreRepo;
 
         public CreateNovelCommandHandler(INovelRepo novelRepo, ICurrentUserContext currentUser,
             IAuthorRepo authorRepo, IFileStorageRepo fileStorageRepo,
-            IUserRepo userRepo, INotificationService notificationService)
+            IUserRepo userRepo, INotificationService notificationService, IGenreRepo genreRepo)
         {
             _novelRepo = novelRepo;
             _currentUser = currentUser;
@@ -32,16 +34,19 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
             _fileStorageRepo = fileStorageRepo;
             _userRepo = userRepo;
             _notificationService = notificationService;
+            _genreRepo = genreRepo;
         }
 
         public async Task<Result<NovelDto>> Handle(CreateNovelCommand request, CancellationToken ct)
         {
-            if(request.CoverFileId.HasValue)
+            if (request.CoverFileId.HasValue)
             {
                 var coverFileExists = await _fileStorageRepo.IsFileExistsAsync(request.CoverFileId.Value, ct);
                 if (!coverFileExists) return Result<NovelDto>.Fail(new Error(ErrorCode.FileNotFound, "Tệp bìa không tồn tại"));
             }
-
+            var uniqueListGenreIds = request.GenreIds.Distinct().ToList();
+            int existingCount = await _genreRepo.CountByIdAsync(uniqueListGenreIds);
+            if (uniqueListGenreIds.Count != existingCount) return Result<NovelDto>.Fail(new Error(ErrorCode.GenreNotFound, "Có Id thể loại không tồn tại trong hệ thống vui lòng kiểm tra lại danh sách id"));
             var NewNovel = new Novel();
 
             if (request.NovelType == NovelType.Converted || request.NovelType == NovelType.Translated)
@@ -57,14 +62,18 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
                     Type = request.NovelType,
                     AuthorId = request.AuthorID.Value,
                     UploaderId = _currentUser.UserId!.Value,
-                    CoverFileId = request.CoverFileId
+                    CoverFileId = request.CoverFileId,
+                    NovelGenres = uniqueListGenreIds.Select(genreId => new NovelGenre
+                    {
+                        GenreId = genreId
+                    }).ToList()
                 };
             }
             else
             {
                 var userId = _currentUser.UserId!.Value;
                 var IsAuthorApproved = await _authorRepo.IsAuthorApprovedAsync(userId, ct);
-                if(!IsAuthorApproved) return Result<NovelDto>.Fail(new Error(ErrorCode.UserNotApprovedAsAuthor, "Người dùng chưa được duyệt làm tác giả"));
+                if (!IsAuthorApproved) return Result<NovelDto>.Fail(new Error(ErrorCode.UserNotApprovedAsAuthor, "Người dùng chưa được duyệt làm tác giả"));
                 NewNovel = new Novel
                 {
                     Title = request.Title,
@@ -72,7 +81,11 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
                     Type = request.NovelType,
                     AuthorId = userId,
                     UploaderId = userId,
-                    CoverFileId = request.CoverFileId
+                    CoverFileId = request.CoverFileId,
+                    NovelGenres = uniqueListGenreIds.Select(genreId => new NovelGenre
+                    {
+                        GenreId = genreId
+                    }).ToList()
                 };
             }
 

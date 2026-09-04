@@ -67,7 +67,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.UnlockChapter
                 return Result<ChapterDto>.Fail(new Error(ErrorCode.InsufficientWalletBalance, "Số dư trong ví không đủ"));
             }
             userWallet.Balance -= chapterPrice;
-            await _walletRepo.UpdateAsync(userWallet, cancellationToken);
+            _walletRepo.Update(userWallet);
             var transaction = new WalletTransaction
             {
                 WalletId = userWallet.Id,
