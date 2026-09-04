@@ -149,6 +149,8 @@
 ### Wallet & Payment Service
 - `✅` `POST /api/v1/wallets/topup` - Tạo URL thanh toán nạp tiền qua VNPay
 - `✅` `GET /api/v1/wallets/vnpay-ipn` - Webhook nhận kết quả thanh toán từ VNPay
+- `✅` `GET /api/v1/wallets/me` - Lấy thông tin số dư ví
+- `✅` `GET /api/v1/wallets/transactions` - Xem lịch sử giao dịch ví (Phân trang)
 
 ### Genre Service (Sprint 10)
 - `✅` `GET /api/v1/genres` - Lấy danh sách thể loại
@@ -197,6 +199,8 @@
   - [x] Tạo Entity `Genre` và `NovelGenre` (Many-to-Many).
   - [x] Triển khai API CRUD cho Thể loại (Admin).
   - [x] Cập nhật luồng Create/Update Novel để gán Thể loại (`GenreIds`).
+  - [x] Hoàn thành API Xem số dư ví và Lịch sử giao dịch.
+  - [x] Hoàn thành API Cập nhật Chương (Update Chapter) & Xoá mềm (Delete).
 
 ## Bước tiếp theo (Next Steps)
-- Developer & Mentor: Tiếp tục các hạng mục còn lại của Đợt 3 (Bổ sung API xem số dư Ví, Update/Delete Chapter, Comment).
+- Developer & Mentor: Tiếp tục các hạng mục còn lại của Đợt 3 (Hoàn thiện Module Comment).

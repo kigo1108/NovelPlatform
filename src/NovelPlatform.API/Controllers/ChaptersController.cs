@@ -164,5 +164,19 @@ namespace NovelPlatform.API.Controllers
             }
             return BadRequest(result.Error);
         }
+
+        [HttpPut("novels/{novelId}/chapters/{chapterId}")]
+        [Authorize]
+        [SwaggerOperation(Summary = "Cập nhật chương", Description = "Cập nhật tiêu đề, nội dung hoặc giá của chương.")]
+        public async Task<IActionResult> UpdateChapter(Guid novelId, Guid chapterId, [FromBody] NovelPlatform.Application.Features.Chapters.Commands.UpdateChapter.UpdateChapterCommand command)
+        {
+            var finalCommand = command with { NovelId = novelId, ChapterId = chapterId };
+            var result = await _mediator.Send(finalCommand);
+            if (result.IsSuccess)
+            {
+                return Ok(result.Data);
+            }
+            return BadRequest(result.Error);
+        }
     }
 }

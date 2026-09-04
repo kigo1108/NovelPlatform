@@ -74,5 +74,10 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
                 .Include(x => x.Uploader).ThenInclude(u => u!.Profile)
                 .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct);
         }
+
+        public Task<bool> IsUploader(Guid NovelId, Guid UserId, CancellationToken ct = default)
+        {
+            return _dbSet.AnyAsync(n => n.Id == NovelId && n.CreatedBy == UserId, ct);
+        }
     }
 }

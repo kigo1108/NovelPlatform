@@ -5,7 +5,7 @@ using System;
 namespace NovelPlatform.Domain.Entities
 {
     public class Chapter : FullAuditEntity
-    {
+      {
         public Guid NovelId { get; set; }
         public Novel? Novel { get; set; }
         public string Title { get; set; } = string.Empty;
