@@ -201,6 +201,7 @@
   - [x] Cập nhật luồng Create/Update Novel để gán Thể loại (`GenreIds`).
   - [x] Hoàn thành API Xem số dư ví và Lịch sử giao dịch.
   - [x] Hoàn thành API Cập nhật Chương (Update Chapter) & Xoá mềm (Delete).
+  - [x] Hoàn thành Module Comment (Bình luận): DTO, CRUD, Phân trang đệ quy.
 
 ## Bước tiếp theo (Next Steps)
-- Developer & Mentor: Tiếp tục các hạng mục còn lại của Đợt 3 (Hoàn thiện Module Comment).
+- Developer & Mentor: Tiếp tục các hạng mục còn lại của Đợt 3 (Refresh Token).
