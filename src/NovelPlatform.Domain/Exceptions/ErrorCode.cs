@@ -62,6 +62,8 @@ namespace NovelPlatform.Domain.Exceptions
         NovelNotFound = 3005,
         [Description("Bạn không thể xem thông tin tiểu thuyết của người khác")]
         CantReadInfoNovel = 3006,
+        [Description("Comment không thuộc tiểu thuyết này")]
+        CommentNotBelongToNovel = 3007,
 
         // Author
         [Description("Trạng thái duyệt không hợp lệ")]

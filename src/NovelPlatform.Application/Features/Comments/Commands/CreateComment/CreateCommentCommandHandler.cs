@@ -1,6 +1,8 @@
 using MediatR;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
+using NovelPlatform.Domain.Entities;
+using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
 using System;
 using System.Threading;
@@ -12,27 +14,47 @@ namespace NovelPlatform.Application.Features.Comments.Commands.CreateComment
     {
         private readonly INovelRepo _novelRepo;
         private readonly IChapterRepo _chapterRepo;
-        // private readonly ICommentRepo _commentRepo; // Bạn sẽ cần tạo Repo này
+        private readonly ICommentRepo _commentRepo;
         private readonly ICurrentUserContext _currentUserService;
 
         public CreateCommentCommandHandler(
             INovelRepo novelRepo, 
             IChapterRepo chapterRepo, 
+            ICommentRepo commentRepo,
             ICurrentUserContext currentUserService)
         {
             _novelRepo = novelRepo;
             _chapterRepo = chapterRepo;
+            _commentRepo = commentRepo;
             _currentUserService = currentUserService;
         }
 
         public async Task<Result<Guid>> Handle(CreateCommentCommand request, CancellationToken cancellationToken)
         {
-            // TODO: Viết logic xử lý:
-            // 1. Kiểm tra Novel (và Chapter, Parent Comment nếu có) tồn tại.
-            // 2. Tạo Comment mới.
-            // 3. Lưu vào database và trả về Id.
-            
-            throw new NotImplementedException();
+            var userId = _currentUserService.UserId;
+            if (userId == null) return Result<Guid>.Fail(new Error(ErrorCode.UserNotLoggedIn, "Bạn phải đăng nhập để thực hiện chức năng này"));
+            var novel = await _novelRepo.ExistsAsync(request.NovelId, cancellationToken);
+            if (!novel) return Result<Guid>.Fail(new Error(ErrorCode.NovelNotFound, "Truyện không tồn tại"));
+            if (request.ChapterId.HasValue)
+            {
+                var chapterExists = await _chapterRepo.ExistsAsync(request.ChapterId.Value, cancellationToken);
+                if (!chapterExists) return Result<Guid>.Fail(new Error(ErrorCode.chapterNotFound, "Chương không tồn tại"));
+            }
+            if (request.ParentId.HasValue)
+            {
+                var parentCommentExists = await _commentRepo.ParentCommentExistsAsync(request.ParentId.Value, request.NovelId, request.ChapterId, cancellationToken);
+                if (!parentCommentExists) return Result<Guid>.Fail(new Error(ErrorCode.CommentNotFound, "Bình luận cha không tồn tại"));
+            }
+            var comment = new Comment
+            {
+                NovelId = request.NovelId,
+                ChapterId = request.ChapterId,
+                ParentId = request.ParentId,
+                Content = request.Content,
+            };
+            await _commentRepo.AddAsync(comment, cancellationToken);
+            await _commentRepo.SaveChangesAsync(cancellationToken);
+            return Result<Guid>.Ok(comment.Id);
         }
     }
 }
