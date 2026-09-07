@@ -202,6 +202,7 @@
   - [x] Hoàn thành API Xem số dư ví và Lịch sử giao dịch.
   - [x] Hoàn thành API Cập nhật Chương (Update Chapter) & Xoá mềm (Delete).
   - [x] Hoàn thành Module Comment (Bình luận): DTO, CRUD, Phân trang đệ quy.
+  - [x] Triển khai Refresh Token cho Auth Service.
 
 ## Bước tiếp theo (Next Steps)
-- Developer & Mentor: Tiếp tục các hạng mục còn lại của Đợt 3 (Refresh Token).
+- Developer & Mentor: Chuyển sang Đợt 4 (Nâng cao) trong danh sách Audit. Cụ thể là Sắp xếp đa chiều, Tìm kiếm, Slug SEO cho truyện.

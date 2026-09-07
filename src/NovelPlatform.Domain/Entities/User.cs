@@ -8,6 +8,8 @@ namespace NovelPlatform.Domain.Entities
         public string Username { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;
+        public string? RefreshToken { get; set; }
+        public System.DateTime? RefreshTokenExpiryTime { get; set; }
 
         // Navigation properties
         public UserProfile? Profile { get; set; }
