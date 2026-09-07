@@ -1,7 +1,9 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.Application.Features.Auth.Commands.Login;
 using NovelPlatform.Application.Features.Auth.Commands.Register;
+using NovelPlatform.Domain.Common;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace NovelPlatform.API.Controllers
@@ -36,18 +38,21 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpPost("login")]
-        [SwaggerOperation(Summary = "Đăng nhập hệ thống", Description = "Xác thực người dùng và trả về JWT Token.")]
-        public async Task<IActionResult> Login([FromBody] LoginCommand command)
+        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Đăng nhập", Description = "Đăng nhập bằng Username và Password")]
+        public async Task<ActionResult<Result<NovelPlatform.Application.DTOs.Auth.AuthResponse>>> Login(LoginCommand command)
         {
             var result = await _mediator.Send(command);
-
-            if (!result.IsSuccess)
-            {
-                // Trả về mã 401 Unauthorized nếu sai tài khoản/mật khẩu
-                return Unauthorized(result);
-            }
-
-            // Trả về mã 200 OK kèm theo chuỗi Token JWT
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
+        [HttpPost("refresh-token")]
+        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Làm mới Token", Description = "Gia hạn phiên đăng nhập bằng Access Token cũ và Refresh Token")]
+        public async Task<ActionResult<Result<NovelPlatform.Application.DTOs.Auth.AuthResponse>>> RefreshToken(NovelPlatform.Application.Features.Auth.Commands.RefreshToken.RefreshTokenCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (!result.IsSuccess) return BadRequest(result);
             return Ok(result);
         }
     }

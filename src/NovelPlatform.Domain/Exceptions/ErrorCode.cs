@@ -151,7 +151,13 @@ namespace NovelPlatform.Domain.Exceptions
 
         // Genre
         [Description("không tìm thấy thể loại")]
-        GenreNotFound = 11001
-        
+        GenreNotFound = 11001,
+
+        // Security
+        [Description("Token không hợp lệ")]
+        InvalidToken = 12001,
+        [Description("Refresh Token không hợp lệ hoặc đã hết hạn")]
+        InvalidRefreshToken = 12002
+
     }
 }
