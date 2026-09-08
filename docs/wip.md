@@ -204,5 +204,12 @@
   - [x] Hoàn thành Module Comment (Bình luận): DTO, CRUD, Phân trang đệ quy.
   - [x] Triển khai Refresh Token cho Auth Service.
 
+## Đang làm (Dừng ở đây)
+- Bổ sung Sắp xếp đa chiều (Sort) và Tìm kiếm đa chiều (Search) cho Truyện
+- File đang sửa: 
+  + `src\NovelPlatform.Application\Features\Novels\Queries\GetNovels\GetNovelsQuery.cs`
+  + `src\NovelPlatform.Application\Features\Novels\Queries\GetNovels\GetNovelsQueryHandler.cs`
+  + `src\NovelPlatform.Infrastructure\Persistence\Repositories\NovelRepository.cs`
+
 ## Bước tiếp theo (Next Steps)
-- Developer & Mentor: Chuyển sang Đợt 4 (Nâng cao) trong danh sách Audit. Cụ thể là Sắp xếp đa chiều, Tìm kiếm, Slug SEO cho truyện.
+- Developer: Triển khai các tham số `SortBy` và `SearchBy` vào Repository.

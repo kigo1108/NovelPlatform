@@ -6,6 +6,7 @@ using NovelPlatform.Application.Features.Novels.Commands.CreateNovel;
 using NovelPlatform.Application.Features.Novels.Commands.DeleteNovel;
 using NovelPlatform.Application.Features.Novels.Commands.UpdateNovel;
 using NovelPlatform.Application.Features.Novels.Queries.GetNovelById;
+using NovelPlatform.Application.Features.Novels.Queries.GetNovelBySlug;
 using NovelPlatform.Application.Features.Novels.Queries.GetNovels;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -51,12 +52,23 @@ namespace NovelPlatform.API.Controllers
 
 
         [HttpGet("{id}")]
-        [SwaggerOperation(Summary = "Lấy chi tiết tiểu thuyết", Description = "Lấy thông tin chi tiết của một tiểu thuyết theo ID")]
-        public async Task<IActionResult> GetNovel(Guid id)
+        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Xem chi tiết một truyện (theo ID)", Description = "Mặc định (ẩn) chỉ tác giả/admin mới xem được nếu chưa duyệt. Admin có thể xem toàn bộ.")]
+        public async Task<IActionResult> GetNovelById(Guid id)
         {
             var result = await _mediator.Send(new GetNovelByIdQuery(id));
-            if (result.IsSuccess) return Ok(result.Data);
-            return NotFound(result.Error);
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
+
+        [HttpGet("slug/{slug}")]
+        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Xem chi tiết một truyện (theo Slug)", Description = "Phục vụ SEO. Mặc định chỉ tác giả/admin mới xem được nếu chưa duyệt.")]
+        public async Task<IActionResult> GetNovelBySlug(string slug)
+        {
+            var result = await _mediator.Send(new GetNovelBySlugQuery(slug));
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
         }
 
         [HttpPost]
@@ -65,7 +77,7 @@ namespace NovelPlatform.API.Controllers
         public async Task<IActionResult> CreateNovel([FromBody] CreateNovelCommand command)
         {
             var result = await _mediator.Send(command);
-            if (result.IsSuccess) return CreatedAtAction(nameof(GetNovel), new { id = result.Data!.Id }, result.Data);
+            if (result.IsSuccess) return CreatedAtAction(nameof(GetNovelById), new { id = result.Data!.Id }, result.Data);
             return BadRequest(result.Error);
         }
 

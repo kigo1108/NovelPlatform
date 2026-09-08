@@ -27,7 +27,8 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
                 request.type,
                 request.Status, 
                 true,
-                request.SearchKeyword, 
+                request.SearchKeyword,
+                request.SortBy, // TODO: Truyền SortBy xuống Repo
                 ct);
 
             var dtoList = items.Select(n => NovelDto.MapToDto(n)).ToList();

@@ -89,6 +89,9 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
                 };
             }
 
+            // TODO: Tạo Slug từ Title (Dùng SlugHelper.GenerateSlug)
+            NewNovel.Slug = NovelPlatform.Application.Helpers.SlugHelper.GenerateSlug(NewNovel.Title);
+
             await _novelRepo.AddAsync(NewNovel, ct);
             await _novelRepo.SaveChangesAsync(ct);
             var savedNovel = await _novelRepo.GetNovelWithDetailsAsync(NewNovel.Id, ct);
