@@ -28,6 +28,7 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
                 request.Status, 
                 request.isApproved,
                 request.SearchKeyword, 
+                request.SortBy,
                 ct);
 
             var dtoList = items.Select(n => NovelDto.MapToDto(n)).ToList();

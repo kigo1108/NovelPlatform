@@ -3,6 +3,7 @@ using NovelPlatform.Application.DTOs.Novels;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Repositories;
 using System.Linq;
+using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -28,7 +29,7 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
                 request.Status, 
                 true,
                 request.SearchKeyword,
-                request.SortBy, // TODO: Truyền SortBy xuống Repo
+                request.SortBy,
                 ct);
 
             var dtoList = items.Select(n => NovelDto.MapToDto(n)).ToList();

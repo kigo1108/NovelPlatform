@@ -14,7 +14,8 @@ namespace NovelPlatform.Domain.Entities
         public FileStorage? AvatarFile { get; set; }
         
         public AuthorStatus Status { get; set; } = AuthorStatus.Pending; 
-        
+        public string? Slug { get; set; }
+
         public ICollection<Novel> Novels { get; set; } = new List<Novel>();
     }
 }

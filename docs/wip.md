@@ -205,11 +205,12 @@
   - [x] Triển khai Refresh Token cho Auth Service.
 
 ## Đang làm (Dừng ở đây)
-- Bổ sung Sắp xếp đa chiều (Sort) và Tìm kiếm đa chiều (Search) cho Truyện
+- Bổ sung Slug SEO cho Truyện (Novel)
 - File đang sửa: 
-  + `src\NovelPlatform.Application\Features\Novels\Queries\GetNovels\GetNovelsQuery.cs`
-  + `src\NovelPlatform.Application\Features\Novels\Queries\GetNovels\GetNovelsQueryHandler.cs`
+  + `src\NovelPlatform.Application\Helpers\SlugHelper.cs`
+  + `src\NovelPlatform.Application\Features\Novels\Queries\GetNovelBySlug\GetNovelBySlugQueryHandler.cs`
   + `src\NovelPlatform.Infrastructure\Persistence\Repositories\NovelRepository.cs`
 
 ## Bước tiếp theo (Next Steps)
-- Developer: Triển khai các tham số `SortBy` và `SearchBy` vào Repository.
+- Developer hoàn thiện logic `SlugHelper` và `GetNovelBySlug`.
+- Chuyển sang tính năng Sắp xếp đa chiều và Tìm kiếm.
