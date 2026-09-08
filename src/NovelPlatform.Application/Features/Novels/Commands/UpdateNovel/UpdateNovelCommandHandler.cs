@@ -78,8 +78,13 @@ namespace NovelPlatform.Application.Features.Novels.Commands.UpdateNovel
             }
 
 
-            novel.Title = request.Title?? novel.Title;
-            novel.Description = request.Description?? novel.Description;
+            if (request.Title != null && request.Title != novel.Title)
+            {
+                novel.Title = request.Title;
+                novel.Slug = NovelPlatform.Application.Helpers.SlugHelper.GenerateSlug(novel.Title);
+            }
+
+            novel.Description = request.Description ?? novel.Description;
             novel.AuthorId = request.AuthorId ?? novel.AuthorId;
             novel.CoverFileId = request.CoverFileId ?? novel.CoverFileId;
             novel.Status = request.Status;
