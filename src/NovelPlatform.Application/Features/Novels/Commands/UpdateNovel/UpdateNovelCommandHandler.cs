@@ -1,5 +1,6 @@
 using MediatR;
 using NovelPlatform.Application.DTOs.Novels;
+using NovelPlatform.Application.Helpers;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
@@ -81,7 +82,7 @@ namespace NovelPlatform.Application.Features.Novels.Commands.UpdateNovel
             if (request.Title != null && request.Title != novel.Title)
             {
                 novel.Title = request.Title;
-                novel.Slug = NovelPlatform.Application.Helpers.SlugHelper.GenerateSlug(novel.Title);
+                novel.Slug = SlugHelper.GenerateSlug(novel.Title);
             }
 
             novel.Description = request.Description ?? novel.Description;

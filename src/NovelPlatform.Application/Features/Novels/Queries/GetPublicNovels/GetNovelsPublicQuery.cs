@@ -13,6 +13,6 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
         NovelType? type = null,
         NovelStatus? Status = null,
         string? SearchKeyword = null,
-        NovelPlatform.Domain.Enums.NovelSortBy? SortBy = null
+        NovelSortBy? SortBy = null
     ) : IRequest<Result<ResultPaging<NovelDto>>>;
 }

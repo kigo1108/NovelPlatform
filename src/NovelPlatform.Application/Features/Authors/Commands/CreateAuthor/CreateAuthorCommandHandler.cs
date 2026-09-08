@@ -1,5 +1,6 @@
 using MediatR;
 using NovelPlatform.Application.DTOs.Authors;
+using NovelPlatform.Application.Helpers;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Constants;
@@ -48,6 +49,7 @@ namespace NovelPlatform.Application.Features.Authors.Commands.CreateAuthor
                 AvatarFileId = request.AvatarFileId,
                 Status = AuthorStatus.Pending,
             };
+            newAuthor.Slug = SlugHelper.GenerateSlug(request.Name);
             await _authorRepo.AddAsync(newAuthor, ct);
             await _authorRepo.SaveChangesAsync(ct);
 

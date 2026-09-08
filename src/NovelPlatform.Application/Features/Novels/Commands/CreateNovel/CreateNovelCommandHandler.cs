@@ -1,5 +1,6 @@
 using MediatR;
 using NovelPlatform.Application.DTOs.Novels;
+using NovelPlatform.Application.Helpers;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Constants;
@@ -89,8 +90,7 @@ namespace NovelPlatform.Application.Features.Novels.Commands.CreateNovel
                 };
             }
 
-            // TODO: Tạo Slug từ Title (Dùng SlugHelper.GenerateSlug)
-            NewNovel.Slug = NovelPlatform.Application.Helpers.SlugHelper.GenerateSlug(NewNovel.Title);
+            NewNovel.Slug = SlugHelper.GenerateSlug(NewNovel.Title);
 
             await _novelRepo.AddAsync(NewNovel, ct);
             await _novelRepo.SaveChangesAsync(ct);

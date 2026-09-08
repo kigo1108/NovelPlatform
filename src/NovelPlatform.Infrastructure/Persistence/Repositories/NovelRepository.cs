@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NovelPlatform.Domain.Enums;
+using NovelPlatform.Application.Helpers;
 
 namespace NovelPlatform.Infrastructure.Persistence.Repositories
 {
@@ -48,16 +49,44 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
 
             if (!string.IsNullOrEmpty(searchKeyword))
             {
-                query = query.Where(x => x.Title.Contains(searchKeyword));
+                string keywordSlug = SlugHelper.GenerateSlug(searchKeyword);
+                query = query.Where(x => x.Title.Contains(searchKeyword) || x.Author!.Name.Contains(searchKeyword) || x.Slug!.Contains(keywordSlug) ||x.Author.Slug!.Contains(keywordSlug));
             }
             if (IsApproved.HasValue)
             {
                 query = query.Where(x => x.IsApproved == IsApproved);
             }
+            if (sortBy.HasValue)
+            {
+                switch (sortBy.Value)
+                {
+                    case NovelSortBy.CreatedDateDesc:
+                        query = query.OrderByDescending(x => x.CreatedDate);
+                        break;
+                    case NovelSortBy.TopViews:
+                        query = query.OrderByDescending(x => x.TotalViews);
+                        break;
+                    case NovelSortBy.TopRating:
+                        query = query.OrderByDescending(x => x.AverageRating);
+                        break;
+                    case NovelSortBy.LatestUpdated:
+                        query = query.OrderByDescending(x => x.LatestChapterDate);
+                        break;
+                    case NovelSortBy.TotalBookmarks:
+                        query = query.OrderByDescending(x => x.TotalBookmarks);
+                        break;
+                    default:
+                        query = query.OrderByDescending(x => x.CreatedDate);
+                        break;
+                }
+            }
+            else
+            {
+                query = query.OrderByDescending(x => x.CreatedDate);
+            }
 
             var totalCount = await query.CountAsync(ct);
-            var items = await query.OrderByDescending(x => x.CreatedDate)
-                                   .Skip((pageNumber - 1) * pageSize)
+            var items = await query.Skip((pageNumber - 1) * pageSize)
                                    .Take(pageSize)
                                    .ToListAsync(ct);
 
@@ -92,4 +121,5 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         }
     }
 }
+
 

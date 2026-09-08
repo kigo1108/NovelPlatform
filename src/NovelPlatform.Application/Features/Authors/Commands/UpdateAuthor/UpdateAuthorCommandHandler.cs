@@ -1,5 +1,6 @@
 using MediatR;
 using NovelPlatform.Application.DTOs.Authors;
+using NovelPlatform.Application.Helpers;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Constants;
@@ -42,7 +43,11 @@ namespace NovelPlatform.Application.Features.Authors.Commands.UpdateAuthor
                     return Result<AuthorDto>.Fail(new Error(ErrorCode.FileNotFound, "File Avatar không tồn tại."));
                 }
             }
-            author.Name = request.Name?? author.Name;
+            if (request.Name != null && request.Name != author.Name)
+            {
+                author.Name = request.Name;
+                author.Slug = SlugHelper.GenerateSlug(request.Name);
+            }
             author.Description = request.Description ?? author.Description;
             author.AvatarFileId = request.AvatarFileId ?? author.AvatarFileId;
             await _authorRepo.SaveChangesAsync(ct);
