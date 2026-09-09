@@ -50,6 +50,7 @@
 - `✅` `PUT /api/v1/novels/{id}` (T2.6) - Cập nhật truyện (kiểm tra Ownership + tối ưu DB query)
 - `✅` `GET /api/v1/novels` (T2.6) - Danh sách truyện (phân trang)
 - `✅` `GET /api/v1/novels/{id}` (T2.6) - Chi tiết truyện
+- `✅` `GET /api/v1/novels/slug/{slug}` - Chi tiết truyện theo Slug (SEO)
 - `✅` `DELETE /api/v1/novels/{id}` (T2.6) - Xoá mềm truyện (kiểm tra Ownership)
 - `✅` `PATCH /api/v1/novels/{id}/approve` (T2.6.1) - Admin duyệt truyện (RBAC: CanApproveNovel)
 
@@ -195,7 +196,7 @@
 - `✅` `DELETE /api/v1/novels/{novelId}/reviews/{reviewId}` - Xoá đánh giá
 
 ## Đang làm (Dừng ở đây)
-- **Task hiện tại**: Đã hoàn thành đợt 1 & 2 của quá trình bảo trì (Sprint 10). Đang tiến hành Đợt 3.
+- **Task hiện tại**: Đã hoàn thành đợt 1, 2, 3 và đang thực hiện Đợt 4 (Nâng cao).
   - [x] Tạo Entity `Genre` và `NovelGenre` (Many-to-Many).
   - [x] Triển khai API CRUD cho Thể loại (Admin).
   - [x] Cập nhật luồng Create/Update Novel để gán Thể loại (`GenreIds`).
@@ -203,14 +204,16 @@
   - [x] Hoàn thành API Cập nhật Chương (Update Chapter) & Xoá mềm (Delete).
   - [x] Hoàn thành Module Comment (Bình luận): DTO, CRUD, Phân trang đệ quy.
   - [x] Triển khai Refresh Token cho Auth Service.
+  - [x] Tạo Slug SEO cho Truyện (`GET /api/v1/novels/slug/{slug}`).
+  - [x] Bổ sung `Slug` cho Entity `Author` và chạy Migration.
+  - [x] Triển khai Sắp xếp đa chiều (`TopViews`, `TopRating`, `LatestUpdated`, `TotalBookmarks`, `CreatedDateDesc`) cho Novels.
+  - [x] Triển khai Tìm kiếm đa chiều không dấu qua `Slug` cho cả Tên truyện và Tên tác giả.
 
 ## Đang làm (Dừng ở đây)
-- Bổ sung Slug SEO cho Truyện (Novel)
-- File đang sửa: 
-  + `src\NovelPlatform.Application\Helpers\SlugHelper.cs`
-  + `src\NovelPlatform.Application\Features\Novels\Queries\GetNovelBySlug\GetNovelBySlugQueryHandler.cs`
-  + `src\NovelPlatform.Infrastructure\Persistence\Repositories\NovelRepository.cs`
+- File đang sửa: `README.md`
+- Task hiện tại: Bổ sung file README.md chuyên nghiệp cho dự án (Mục ưu tiên số 1).
+- Vấn đề gặp phải: Mới tạo khung trống, chờ lập trình viên điền nội dung.
 
 ## Bước tiếp theo (Next Steps)
-- Developer hoàn thiện logic `SlugHelper` và `GetNovelBySlug`.
-- Chuyển sang tính năng Sắp xếp đa chiều và Tìm kiếm.
+- Hoàn thiện nội dung README.md.
+- Chuyển sang thiết lập Dockerfile và docker-compose.
