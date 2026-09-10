@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # 1. Database MariaDB
+  mariadb:
+    image: mariadb:10.11
+    container_name: novel_mariadb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: RootPassword123!
+      MYSQL_DATABASE: NovelPlatformDb
+    ports: 
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql 
+  # 2. Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: novel_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data 
+  # 3. MinIO Storage
+  minio:
+    image: minio/minio
+    container_name: novel_minio
+    restart: always
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadminPassword
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  # 4. NovelPlatform API
+  api:
+    container_name: novel_api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mariadb
+      - redis
+      - minio
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=mariadb;Port=3306;Database=NovelPlatformDb;User=root;Password=RootPassword123!;
+      - ConnectionStrings__Redis=redis:6379
+      - Minio__Endpoint=minio:9000
+      - Minio__AccessKey=minioadmin
+      - Minio__SecretKey=minioadminPassword 
+
+# Khai báo volume để dữ liệu Database, Cache, File không bị mất khi tắt/khởi động lại container
+volumes:
+  mariadb_data:
+  redis_data:
+  minio_data:
