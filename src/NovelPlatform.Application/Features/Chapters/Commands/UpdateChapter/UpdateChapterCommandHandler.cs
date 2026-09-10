@@ -31,8 +31,8 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.UpdateChapter
             var userId = _currentUserContext.UserId;
             if (userId == null) return Result<ChapterDto>.Fail(new Error(ErrorCode.UnAuthorized, "Bạn cần đăng nhập để thực hiện chức năng này."));
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId, cancellationToken);
-            if (chapter == null) return Result<ChapterDto>.Fail(new Error(ErrorCode.chapterNotFound, "Chương truyện không tồn tại."));
-            if (chapter.NovelId != request.NovelId) return Result<ChapterDto>.Fail(new Error(ErrorCode.chapterNotFound, "Truyện này không tồn tại chương này"));
+            if (chapter == null) return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNotFound, "Chương truyện không tồn tại."));
+            if (chapter.NovelId != request.NovelId) return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNotFound, "Truyện này không tồn tại chương này"));
             var isAuthor = await _novelRepo.IsUploader(request.NovelId, userId.Value, cancellationToken);
             bool isAdmin = _currentUserContext.HasPermission("novel.manage");
             if (!isAuthor && !isAdmin) return Result<ChapterDto>.Fail(new Error(ErrorCode.CantUpdateChapter, "Bạn không có quyền chỉnh sửa chương truyện này."));

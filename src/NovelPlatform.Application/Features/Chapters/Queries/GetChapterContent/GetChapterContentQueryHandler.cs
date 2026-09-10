@@ -35,7 +35,7 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
         {
             var currentUserId = _currentUserContext.UserId;
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId);
-            if (chapter == null) return Result<string>.Fail(new Error(ErrorCode.chapterNotFound, "Chapter không tồn tại"));
+            if (chapter == null) return Result<string>.Fail(new Error(ErrorCode.ChapterNotFound, "Chapter không tồn tại"));
             if (chapter.Status != ChapterStatus.Published)
             {
                 if (chapter.CreatedBy != currentUserId) return Result<String>.Fail(new Error(ErrorCode.CantReadChapter, "Chương này chỉ tác giả mới có quyền xem"));

@@ -30,7 +30,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.DeleteChapter
         {
             var userId = _currentUserContext.UserId;
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId);
-            if (chapter == null) return Result.Fail(new Error(ErrorCode.chapterNotFound, "chapter không tồn tại"));
+            if (chapter == null) return Result.Fail(new Error(ErrorCode.ChapterNotFound, "chapter không tồn tại"));
             
             if (chapter.CreatedBy != userId) return Result.Fail(new Error(ErrorCode.CantDeleteChapter, "bạn không có quyền xóa chương này"));
             

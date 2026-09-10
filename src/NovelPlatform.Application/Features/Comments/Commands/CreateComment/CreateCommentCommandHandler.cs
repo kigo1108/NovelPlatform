@@ -38,7 +38,7 @@ namespace NovelPlatform.Application.Features.Comments.Commands.CreateComment
             if (request.ChapterId.HasValue)
             {
                 var chapterExists = await _chapterRepo.ExistsAsync(request.ChapterId.Value, cancellationToken);
-                if (!chapterExists) return Result<Guid>.Fail(new Error(ErrorCode.chapterNotFound, "Chương không tồn tại"));
+                if (!chapterExists) return Result<Guid>.Fail(new Error(ErrorCode.ChapterNotFound, "Chương không tồn tại"));
             }
             if (request.ParentId.HasValue)
             {
