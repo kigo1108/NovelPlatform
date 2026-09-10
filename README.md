@@ -118,4 +118,4 @@ dotnet run --project src/NovelPlatform.API
 
 - **Tên:** [Lê Phương Nam]
 - **Email:** [kigo0108@gmail.com]
-- **GitHub:** [https://github.com/kigo0108]
+- **GitHub:** [https://github.com/kigo1108]
