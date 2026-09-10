@@ -199,11 +199,11 @@ feat(Chapter): Thêm API đọc chương có cache Redis
 - Trước khi tạo class/interface mới, **phải kiểm tra** xem đã có class/interface tương tự chưa — tránh duplicate.
 - Khi implement một interface, **phải đọc interface definition** trước để hiểu đúng contract.
 
-### 9.2. Không đoán — hỏi hoặc tìm
+### 9.2. Không đoán — hỏi hoặc tìm (TUYỆT ĐỐI TUÂN THỦ)
 - Nếu không chắc về business logic → **hỏi lại** developer thay vì tự đoán.
 - Nếu không chắc về cấu trúc project → **tìm kiếm** trong codebase trước.
-- ❌ **KHÔNG** bịa ra tên package/thư viện không tồn tại. Chỉ dùng thư viện đã có trong `.csproj`.
-
+- ❌ **KHÔNG** bịa ra tên package, class, interface, hàm, biến. 
+- ❌ Trước khi sử dụng hoặc inject bất kỳ dependency nào (VD: `IUserRepository`, `IJwtProvider`), AI **BẮT BUỘC** phải dùng lệnh quét/kiểm tra trong source code thực tế để xác nhận tên chính xác. **TUYỆT ĐỐI KHÔNG** dùng từ "Giả sử bạn có..." để viết code bừa.
 ### 9.3. Từng bước một (Incremental)
 - Mỗi lượt code chỉ tập trung vào **1 task** hoặc **1 feature**. Không làm nhiều task cùng lúc.
 - Sau mỗi thay đổi, build kiểm tra rồi mới chuyển sang bước tiếp theo.

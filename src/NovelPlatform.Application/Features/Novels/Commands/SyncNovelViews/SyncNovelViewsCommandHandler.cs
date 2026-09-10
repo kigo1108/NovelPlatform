@@ -29,7 +29,7 @@ public class SyncNovelViewsCommandHandler : IRequestHandler<SyncNovelViewsComman
         var chapterIds = request.ChapterViews.Keys.ToList();
         if (!chapterIds.Any())
         {
-            return Result<bool>.Fail(new Error(ErrorCode.chapterNotFound, "Không có chapter nào để update"));
+            return Result<bool>.Fail(new Error(ErrorCode.ChapterNotFound, "Không có chapter nào để update"));
         }
 
         // Tự động build cây Expression (c.Id == id1 OR c.Id == id2 ...) để tránh N+1 và tránh bug Contains của Pomelo
@@ -39,7 +39,7 @@ public class SyncNovelViewsCommandHandler : IRequestHandler<SyncNovelViewsComman
 
         if (!chapters.Any())
         {
-            return Result<bool>.Fail(new Error(ErrorCode.chapterNotFound, "Không tìm thấy chapter hợp lệ nào"));
+            return Result<bool>.Fail(new Error(ErrorCode.ChapterNotFound, "Không tìm thấy chapter hợp lệ nào"));
         }
 
         var foundIds = chapters.Select(c => c.Id).ToHashSet();

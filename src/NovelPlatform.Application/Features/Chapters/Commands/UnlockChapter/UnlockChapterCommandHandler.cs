@@ -44,7 +44,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.UnlockChapter
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId, cancellationToken);
             if (chapter == null || chapter.Status != ChapterStatus.Published)
             {
-                return Result<ChapterDto>.Fail(new Error(ErrorCode.chapterNotFound, "chương không tồn tại"));
+                return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNotFound, "chương không tồn tại"));
             }
             if (chapter.Price <= 0)
             {

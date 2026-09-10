@@ -22,7 +22,7 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterById
         {
             var userId = _currentUserContext.UserId;
             var chapter = await _chapterRepo.GetChapterForReadAsync(request.ChapterId, userId, cancellationToken);
-            if (chapter == null) return Result<ChapterDto>.Fail(new Error(ErrorCode.chapterNotFound, "Không tìm thấy chapter"));
+            if (chapter == null) return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNotFound, "Không tìm thấy chapter"));
             return Result<ChapterDto>.Ok(ChapterDto.MapToDto(chapter));
         }
     }

@@ -99,7 +99,7 @@ namespace NovelPlatform.Domain.Exceptions
         [Description("Bạn không có quyền thêm chương vào truyện này")]
         CanAddChapter = 6002,
         [Description("Chapter không tồn tại")]
-        chapterNotFound = 6003,
+        ChapterNotFound = 6003,
         [Description("Bạn đã mua chương này rồi")]
         ChapterAlreadyPurchased = 6004,
         [Description("Chương này yêu cầu thanh toán để đọc")]

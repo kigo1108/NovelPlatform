@@ -5,4 +5,5 @@
     <Project Path="src/NovelPlatform.Domain/NovelPlatform.Domain.csproj" />
     <Project Path="src/NovelPlatform.Infrastructure/NovelPlatform.Infrastructure.csproj" />
   </Folder>
+  <Project Path="tests/NovelPlatform.Application.Tests/NovelPlatform.Application.Tests.csproj" />
 </Solution>
