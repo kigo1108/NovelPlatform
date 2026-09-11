@@ -49,7 +49,6 @@ public class CreateNovelCommandHandlerTests
 
         _fileStorageRepoMock.Setup(x => x.IsFileExistsAsync(coverFileId, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         var result = await _handler.Handle(command, CancellationToken.None);
-        // TODO: Kiểm tra kết quả (Assert) trả về lỗi FileNotFound
         result.IsSuccess.Should().BeFalse();
         result.Error.Code.Should().Be(ErrorCode.FileNotFound);
     }
@@ -57,7 +56,6 @@ public class CreateNovelCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldReturnError_WhenGenreNotFound()
     {
-        // TODO: Viết logic giả lập (Arrange) số lượng Genre trong DB trả về ít hơn số lượng GenreIds truyền lên
         var authorId = Guid.NewGuid();
         var userId = Guid.NewGuid();
         var coverFileId = Guid.NewGuid();
@@ -66,9 +64,7 @@ public class CreateNovelCommandHandlerTests
 
         _fileStorageRepoMock.Setup(x => x.IsFileExistsAsync(coverFileId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _genreRepoMock.Setup(x => x.CountByIdAsync(It.IsAny<List<Guid>>())).ReturnsAsync(0);
-        // TODO: Gọi handler (Act)
         var result = await _handler.Handle(command, CancellationToken.None);
-        // TODO: Kiểm tra kết quả (Assert) trả về lỗi GenreNotFound
         result.IsSuccess.Should().BeFalse();
         result.Error.Code.Should().Be(ErrorCode.GenreNotFound);
     }
@@ -76,7 +72,6 @@ public class CreateNovelCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldReturnError_WhenUserNotApprovedAsAuthor_ForOriginalNovel()
     {
-        // TODO: Viết logic giả lập (Arrange) NovelType không phải là Converted/Translated, nhưng User chưa được duyệt làm tác giả
         var authorId = Guid.NewGuid();
         var userId = Guid.NewGuid();
         var coverFileId = Guid.NewGuid();
@@ -86,9 +81,7 @@ public class CreateNovelCommandHandlerTests
         _fileStorageRepoMock.Setup(x => x.IsFileExistsAsync(coverFileId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _genreRepoMock.Setup(x => x.CountByIdAsync(It.IsAny<List<Guid>>())).ReturnsAsync(categoryIds.Count);
         _authorRepoMock.Setup(x => x.IsAuthorApprovedAsync(authorId, It.IsAny<CancellationToken>())).ReturnsAsync(false);
-        // TODO: Gọi handler (Act)
         var result = await _handler.Handle(command, CancellationToken.None);
-        // TODO: Kiểm tra kết quả (Assert) trả về lỗi UserNotApprovedAsAuthor
         result.IsSuccess.Should().BeFalse();
         result.Error.Code.Should().Be(ErrorCode.AuthorNotFound);
     }
@@ -96,7 +89,6 @@ public class CreateNovelCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldReturnSuccess_WhenNovelIsCreatedSuccessfully()
     {
-        // TODO (Nâng cao): Viết logic giả lập (Arrange) tất cả điều kiện đều đúng cho 1 truyện Original
         var authorId = Guid.NewGuid();
         var userId = Guid.NewGuid();
         var coverFileId = Guid.NewGuid();
@@ -132,7 +124,6 @@ public class CreateNovelCommandHandlerTests
         _notificationServiceMock.Setup(x => x.SendNotificationToUserAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<NotificationType>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _userRepoMock.Setup(x => x.GetByUserNameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(new User { Id = userId, Username = "testuser" });
         _notificationServiceMock.Setup(x => x.SendNotificationToUserAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<NotificationType>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        // TODO: Gọi handler (Act)
         var result = await _handler.Handle(command, CancellationToken.None);
         if (!result.IsSuccess)
         {
@@ -140,6 +131,5 @@ public class CreateNovelCommandHandlerTests
         }
         result.IsSuccess.Should().BeTrue();
         result.Error.Should().BeNull();
-        // TODO: Kiểm tra kết quả (Assert) trả về thành công và kiểm tra hàm AddAsync của NovelRepo đã được gọi 1 lần (dùng Verify)
     }
 }
