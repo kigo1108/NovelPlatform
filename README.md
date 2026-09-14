@@ -23,6 +23,11 @@ Hệ thống phục vụ 3 đối tượng chính:
 | **Thanh toán** | VNPay (IPN Webhook + Idempotency Key) |
 | **Validation** | FluentValidation |
 | **Auth** | JWT Bearer + Refresh Token |
+| **Logging** | Serilog (Console + Rolling File) |
+| **Monitoring** | ASP.NET Health Checks (MariaDB, Redis) |
+| **Testing** | xUnit, Moq, FluentAssertions |
+| **CI/CD** | GitHub Actions (Build + Test tự động) |
+| **Containerization** | Docker (Multi-stage build), Docker Compose |
 
 ## Kiến trúc hệ thống
 
@@ -34,6 +39,12 @@ src/
 ├── NovelPlatform.Application      # Commands, Queries, Handlers (CQRS) — chứa logic nghiệp vụ
 ├── NovelPlatform.Infrastructure   # EF Core, Redis, MinIO, VNPay, Hangfire — triển khai cụ thể
 └── NovelPlatform.API              # Controllers, Middleware, SignalR Hub — điểm tiếp nhận request
+
+tests/
+└── NovelPlatform.Application.Tests  # Unit Tests (xUnit + Moq + FluentAssertions)
+
+.github/workflows/
+└── ci.yml                           # GitHub Actions — tự động Build & Test khi push/PR
 ```
 
 ## Tính năng chính
@@ -66,6 +77,15 @@ src/
 - Upload/Download file qua **MinIO** (S3-compatible Object Storage)
 - Theo dõi truyện (Bookmark), Lịch sử đọc, Đánh giá (Review), Bình luận (Comment)
 - Xử lý lỗi tập trung qua **Global Exception Middleware** + Result&lt;T&gt; Pattern
+
+### Logging & Monitoring
+- **Serilog:** Ghi log ra Console (có màu) và file tự động xoay theo ngày (`Logs/log-yyyyMMdd.txt`), giữ tối đa 30 ngày
+- **Health Checks:** Endpoint `/health` trả về JSON báo cáo tình trạng kết nối MariaDB và Redis theo thời gian thực
+
+### Testing & CI/CD
+- **Unit Test** với xUnit + Moq + FluentAssertions, theo pattern AAA (Arrange - Act - Assert)
+- **GitHub Actions** tự động chạy Build & Test mỗi khi push hoặc tạo Pull Request vào nhánh `master`
+- **Docker** multi-stage build tối ưu dung lượng image, kèm **Docker Compose** để khởi chạy toàn bộ hệ thống (API + MariaDB + Redis + MinIO) bằng 1 lệnh duy nhất
 
 ## Yêu cầu cài đặt (Prerequisites)
 
@@ -102,6 +122,22 @@ dotnet run --project src/NovelPlatform.API
 ```
 
 **Bước 5:** Mở Swagger UI tại `https://localhost:<port>/swagger` để khám phá API
+
+**Bước 6:** Kiểm tra sức khoẻ hệ thống tại `https://localhost:<port>/health`
+
+### Chạy bằng Docker Compose (Tuỳ chọn)
+
+Nếu không muốn cài MariaDB, Redis, MinIO thủ công, bạn có thể khởi chạy toàn bộ bằng 1 lệnh:
+
+```bash
+docker-compose up -d
+```
+
+## Chạy Unit Test
+
+```bash
+dotnet test tests/NovelPlatform.Application.Tests
+```
 
 ## Thống kê dự án
 
