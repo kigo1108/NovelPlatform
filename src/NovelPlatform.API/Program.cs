@@ -1,4 +1,5 @@
 using Hangfire;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using NovelPlatform.API.Extensions;
 using NovelPlatform.API.Hubs;
 using NovelPlatform.API.Middlewares;
@@ -19,6 +20,11 @@ builder.Services.AddCustomSwagger();
 // Cấu hình JWT Authentication
 builder.Services.AddCustomAuthentication(builder.Configuration);
 
+// Đăng ký Serilog
+builder.AddCustomSerilog();
+
+// Đăng ký Health Checks
+builder.Services.AddCustomHealthChecks(builder.Configuration);
 // 2. Đăng ký dịch vụ của các tầng (Application & Infrastructure)
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -72,5 +78,25 @@ RecurringJob.AddOrUpdate<ViewSyncJob>(
     job => job.ExecuteAsync(),
     "*/15 * * * *" 
 );
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "application/json";
+        var result = new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(entry => new
+            {
+                name = entry.Key,
+                status = entry.Value.Status.ToString(),
+                description = entry.Value.Description
+            })
+        };
+        await context.Response.WriteAsJsonAsync(result);
+    }
+}
+);
+
 
 app.Run();

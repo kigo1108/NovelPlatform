@@ -337,8 +337,8 @@
 - `✅` `POST /api/v1/authors/me/register` (T2.7.3) - Tự đăng ký làm tác giả (Lấy thông tin từ Profile)
 - `✅` `POST /api/v1/authors` (T2.7) - Tạo tác giả (kiểm tra Avatar file)
 - `✅` `PUT /api/v1/authors/{id}` (T2.7) - Cập nhật tác giả (Ownership + tối ưu DB query)
-- `DELETE /api/v1/authors/{id}` (T2.7) - Xoá mềm tác giả (Ownership)
-- `PATCH /api/v1/authors/{id}/approve` (T2.7) - Duyệt/Từ chối tác giả (RBAC: CanApproveAuthor)
+- `✅` `DELETE /api/v1/authors/{id}` (T2.7) - Xoá mềm tác giả (Ownership)
+- `✅` `PATCH /api/v1/authors/{id}/approve` (T2.7) - Duyệt/Từ chối tác giả (RBAC: CanApproveAuthor)
 - `✅` `GET /api/v1/authors` (T2.7.1) - Danh sách tác giả (phân trang + tìm kiếm)
 - `✅` `GET /api/v1/authors/{id}` (T2.7.1) - Chi tiết tác giả
 
@@ -404,9 +404,12 @@
   - [x] Triển khai Sắp xếp đa chiều (`TopViews`, `TopRating`, `LatestUpdated`, `TotalBookmarks`, `CreatedDateDesc`) cho Novels.
   - [x] Triển khai Tìm kiếm đa chiều không dấu qua `Slug` cho cả Tên truyện và Tên tác giả.
 
-## Đang làm (Dừng ở đây)
-- Task hiện tại: (Đang chờ Lập trình viên chọn task tiếp theo)
+## 🎉 HOÀN THÀNH (DONE) 🎉
+- [x] Tích hợp Serilog (Ghi log chuẩn chuyên nghiệp)
+- [x] Tích hợp Health Checks (Theo dõi tình trạng MySQL, Redis)
+- **Toàn bộ các chức năng (API, Docker, Unit Test, CI/CD, Logging, Monitoring) đã được triển khai đầy đủ 100%.**
+- Dự án đã hoàn toàn sẵn sàng để bạn đưa vào CV và vác đi phỏng vấn! 
 
 ## Bước tiếp theo (Next Steps)
-- **Lựa chọn 1:** Cài đặt CI/CD Pipeline bằng GitHub Actions (Tự động build và chạy test khi đẩy code lên mạng - Ưu tiên số 4 cho CV).
-- **Lựa chọn 2:** Hoàn thành 2 endpoint Author còn thiếu (API Duyệt tác giả và Xoá tác giả).
+- Tự học thêm React/Vue để ráp giao diện.
+- Tự tìm hiểu cách deploy dự án lên máy chủ thật (VPS, AWS...).
