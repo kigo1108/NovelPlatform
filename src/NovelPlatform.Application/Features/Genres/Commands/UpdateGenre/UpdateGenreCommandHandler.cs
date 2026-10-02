@@ -1,4 +1,5 @@
 using MediatR;
+using NovelPlatform.Application.Helpers;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
@@ -23,9 +24,11 @@ namespace NovelPlatform.Application.Features.Genres.Commands.UpdateGenre
             {
                 return Result.Fail(new Error(ErrorCode.NotFound, "Thể loại không tồn tại."));
             }
-
-            genre.Name = request.Name;
-            genre.Slug = request.Slug;
+            if (request.Name !=null && genre.Name != request.Name)
+            {
+                genre.Name = request.Name;
+                genre.Slug = SlugHelper.GenerateSlug(request.Name);
+            } 
             genre.Description = request.Description;
 
             await _genreRepo.SaveChangesAsync(cancellationToken);

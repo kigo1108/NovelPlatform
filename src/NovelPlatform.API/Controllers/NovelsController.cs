@@ -33,7 +33,7 @@ namespace NovelPlatform.API.Controllers
             return BadRequest(result.Error);
         }
         [Authorize(Policy = "RequireRootRole")]
-        [HttpGet("ad    min")]
+        [HttpGet("admin")]
         [SwaggerOperation(Summary = "Lấy danh sách tiểu thuyết (Dành riêng cho Admin)", Description = "Admin Lấy danh sách truyện có phân trang và tìm kiếm")]
         public async Task<IActionResult> AdminGetNovels([FromQuery] GetAdminNovelsQuery query)
         {
@@ -57,8 +57,8 @@ namespace NovelPlatform.API.Controllers
         public async Task<IActionResult> GetNovelById(Guid id)
         {
             var result = await _mediator.Send(new GetNovelByIdQuery(id));
-            if (!result.IsSuccess) return BadRequest(result);
-            return Ok(result);
+            if (!result.IsSuccess) return BadRequest(result.Error);
+            return Ok(result.Data);
         }
 
         [HttpGet("slug/{slug}")]
@@ -67,8 +67,8 @@ namespace NovelPlatform.API.Controllers
         public async Task<IActionResult> GetNovelBySlug(string slug)
         {
             var result = await _mediator.Send(new GetNovelBySlugQuery(slug));
-            if (!result.IsSuccess) return BadRequest(result);
-            return Ok(result);
+            if (!result.IsSuccess) return BadRequest(result.Error);
+            return Ok(result.Data);
         }
 
         [HttpPost]
