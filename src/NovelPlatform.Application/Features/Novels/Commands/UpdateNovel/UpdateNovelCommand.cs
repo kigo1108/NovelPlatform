@@ -14,7 +14,7 @@ namespace NovelPlatform.Application.Features.Novels.Commands.UpdateNovel
         string? Description,
         Guid? CoverFileId,
         Guid? AuthorId,
-        NovelStatus Status,
+        NovelStatus? Status,
         List<Guid>? GenreIds
     ) : IRequest<Result<NovelDto>>;
 }
