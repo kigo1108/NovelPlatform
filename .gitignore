@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 mino/
 dump.rdb
+/docs/frontend-roadmap.md
