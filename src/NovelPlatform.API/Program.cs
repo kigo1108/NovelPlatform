@@ -1,4 +1,4 @@
-using Hangfire;
+﻿using Hangfire;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using NovelPlatform.API.Extensions;
 using NovelPlatform.API.Hubs;
@@ -25,6 +25,9 @@ builder.AddCustomSerilog();
 
 // Đăng ký Health Checks
 builder.Services.AddCustomHealthChecks(builder.Configuration);
+
+//Đăng kí CORS
+builder.Services.AddCustomCors(builder.Configuration);
 // 2. Đăng ký dịch vụ của các tầng (Application & Infrastructure)
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -63,6 +66,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication(); // BẮT BUỘC nằm trước UseAuthorization
 app.UseAuthorization();
+app.UseCors("AllowFrontend");
 
 // Map các API Controllers
 app.MapControllers();
