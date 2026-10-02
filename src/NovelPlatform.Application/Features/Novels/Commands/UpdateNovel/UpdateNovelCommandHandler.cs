@@ -88,7 +88,10 @@ namespace NovelPlatform.Application.Features.Novels.Commands.UpdateNovel
             novel.Description = request.Description ?? novel.Description;
             novel.AuthorId = request.AuthorId ?? novel.AuthorId;
             novel.CoverFileId = request.CoverFileId ?? novel.CoverFileId;
-            novel.Status = request.Status;
+            if (request.Status.HasValue)
+            {
+                novel.Status = request.Status.Value;
+            }
 
             await _novelRepo.SaveChangesAsync(ct);
             var updatedNovel = await _novelRepo.GetNovelWithDetailsAsync(novel.Id, ct);
