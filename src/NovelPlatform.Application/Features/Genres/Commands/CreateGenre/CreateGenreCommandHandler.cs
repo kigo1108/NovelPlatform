@@ -1,5 +1,6 @@
 using MediatR;
 using NovelPlatform.Application.DTOs.Genres;
+using NovelPlatform.Application.Helpers;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Repositories;
@@ -22,10 +23,9 @@ namespace NovelPlatform.Application.Features.Genres.Commands.CreateGenre
             var genre = new Genre
             {
                 Name = request.Name,
-                Slug = request.Slug,
                 Description = request.Description
             };
-
+            genre.Slug = SlugHelper.GenerateSlug(request.Name);
             await _genreRepo.AddAsync(genre);
             await _genreRepo.SaveChangesAsync(cancellationToken);
 

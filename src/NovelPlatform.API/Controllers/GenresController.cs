@@ -31,7 +31,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Policy = "novel.manage")]
+        [Authorize(Policy = "CanManageNovel")]
         [SwaggerOperation(Summary = "Tạo thể loại mới (Admin)")]
         public async Task<IActionResult> CreateGenre([FromBody] CreateGenreCommand command)
         {
@@ -41,7 +41,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Policy = "novel.manage")]
+        [Authorize(Policy = "CanManageNovel")]
         [SwaggerOperation(Summary = "Cập nhật thể loại (Admin)")]
         public async Task<IActionResult> UpdateGenre(System.Guid id, [FromBody] UpdateGenreCommand command)
         {
@@ -52,7 +52,7 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Policy = "novel.manage")]
+        [Authorize(Policy = "CanManageNovel")]
         [SwaggerOperation(Summary = "Xoá thể loại (Admin)")]
         public async Task<IActionResult> DeleteGenre(System.Guid id)
         {

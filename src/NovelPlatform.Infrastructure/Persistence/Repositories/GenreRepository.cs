@@ -16,10 +16,8 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
 
         public async Task<int> CountByIdAsync(List<Guid> ids, CancellationToken cancellationToken = default)
         {
-            return await _dbSet
-                .AsNoTracking()
-                .Where(x => ids.Contains(x.Id))
-                .CountAsync(cancellationToken);
+            var allGenreIds = await _dbSet.AsNoTracking().Select(x => x.Id).ToListAsync(cancellationToken);
+            return ids.Count(id => allGenreIds.Contains(id));
         }
 
         public async Task<List<Genre>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -31,3 +29,4 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         }
     }
 }
+
