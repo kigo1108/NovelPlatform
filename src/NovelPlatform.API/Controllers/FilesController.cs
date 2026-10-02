@@ -79,7 +79,7 @@ namespace NovelPlatform.API.Controllers
             if (result.IsSuccess && result.Data != null)
             {
                 Response.Headers.CacheControl = "public, max-age=86400";
-                Response.Headers.ContentDisposition = $"inline; filename=\"{result.Data.FileName}\"";
+                Response.Headers.ContentDisposition = "inline";
                 return File(result.Data.Data, result.Data.ContentType);
             }
 
