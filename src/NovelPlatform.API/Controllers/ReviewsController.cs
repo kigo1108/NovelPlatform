@@ -24,10 +24,10 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpPost("{novelId}/reviews")]
-        public async Task<IActionResult> CreateReview(Guid novelId, [FromBody] CreateNovelReviewCommand command, CancellationToken cancellationToken)
+        public async Task<IActionResult> CreateReview(Guid novelId, [FromBody] NovelPlatform.Application.DTOs.Reviews.CreateNovelReviewRequest request, CancellationToken cancellationToken)
         {
-            var newCommand = command with { NovelId = novelId };
-            var result = await _mediator.Send(newCommand);
+            var command = new CreateNovelReviewCommand(novelId, request.Rating, request.Content);
+            var result = await _mediator.Send(command);
             if (result.IsSuccess)
             {
                 return Ok(result);
@@ -49,10 +49,10 @@ namespace NovelPlatform.API.Controllers
         }
 
         [HttpPut("{novelId}/reviews/{reviewId}")]
-        public async Task<IActionResult> UpdateReview(Guid novelId, Guid reviewId, [FromBody] UpdateNovelReviewCommand command, CancellationToken cancellationToken)
+        public async Task<IActionResult> UpdateReview(Guid novelId, Guid reviewId, [FromBody] NovelPlatform.Application.DTOs.Reviews.UpdateNovelReviewRequest request, CancellationToken cancellationToken)
         {
-            var newCommand = command with { Id = reviewId };
-            var result = await _mediator.Send(newCommand, cancellationToken);
+            var command = new UpdateNovelReviewCommand(reviewId, request.Rating, request.Content);
+            var result = await _mediator.Send(command, cancellationToken);
             if (result.IsSuccess)
             {
                 return Ok(result);
