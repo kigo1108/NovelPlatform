@@ -15,7 +15,7 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         public async Task<(List<NovelReview> Items, int TotalCount)> GetPageNovelReviewByNovelAsync(Guid novelId, int pageIndex, int pageSize, CancellationToken ct = default)
         {
             var query = _context.Set<NovelReview>()
-                .Include(x => x.NovelId)
+                .Include(x => x.Novel)
                 .Where(rv => rv.NovelId == novelId)
                 .AsNoTracking();
 
