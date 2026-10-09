@@ -6,7 +6,8 @@ namespace NovelPlatform.Domain.Repositories
 {
     public interface IChapterPurchaseRepo
     {
-        Task<ChapterPurchase?> GetPurchaseAsync(System.Guid userId, System.Guid chapterId, CancellationToken cancellationToken = default);
+        Task<ChapterPurchase?> GetPurchaseAsync(Guid userId, Guid chapterId, CancellationToken cancellationToken = default);
         Task AddAsync(ChapterPurchase purchase, CancellationToken cancellationToken = default);
+        Task <HashSet<Guid>> GetPurchasedChapterIdsAsync(Guid userId,Guid novelId, CancellationToken cancellationToken = default);
     }
 }

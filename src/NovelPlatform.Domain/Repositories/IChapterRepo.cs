@@ -14,5 +14,6 @@ namespace NovelPlatform.Domain.Repositories
         Task<Chapter?> GetChapterForReadAsync(Guid chapterId, Guid? userId, CancellationToken cancellationToken = default);
         Task<Chapter?> GetChapterWithNovelAsync(Guid chapterId, CancellationToken ct = default);
         Task<Chapter?> GetLatestPublishedChapterAsync(Guid NovelId, CancellationToken cancellationToken = default);
+        Task<(Guid? PreviousId, Guid? NextId)> GetChapterNavigationAsync(Guid novelId, int currentChapterNumber, CancellationToken ct = default);
     }
 }
