@@ -10,18 +10,18 @@ namespace NovelPlatform.Infrastructure.Persistence.Configurations
         {
             builder.ToTable("ReadingHistories");
             builder.HasKey(e => e.Id);
-            
+
             builder.HasIndex(e => new { e.UserId, e.NovelId }).IsUnique();
-            
+
             builder.HasOne<User>()
                 .WithMany()
                 .HasForeignKey(e => e.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasOne<Novel>()
-                .WithMany()
-                .HasForeignKey(e => e.NovelId)
-                .OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(e => e.Novel)
+                 .WithMany()
+                 .HasForeignKey(e => e.NovelId)
+                 .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

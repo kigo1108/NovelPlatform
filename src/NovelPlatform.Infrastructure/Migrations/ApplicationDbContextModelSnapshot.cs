@@ -46,7 +46,7 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .HasColumnType("varchar(255)");
 
                     b.Property<string>("Slug")
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -62,6 +62,11 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AvatarFileId");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
 
                     b.ToTable("Authors", (string)null);
                 });
@@ -126,7 +131,13 @@ namespace NovelPlatform.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedDate");
+
                     b.HasIndex("NovelId");
+
+                    b.HasIndex("PublishDate");
+
+                    b.HasIndex("NovelId", "ChapterNumber");
 
                     b.ToTable("Chapters", (string)null);
                 });
@@ -191,6 +202,8 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ChapterId");
+
+                    b.HasIndex("CreatedDate");
 
                     b.HasIndex("NovelId");
 
@@ -392,7 +405,7 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("Slug")
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -432,7 +445,18 @@ namespace NovelPlatform.Infrastructure.Migrations
 
                     b.HasIndex("AuthorId");
 
+                    b.HasIndex("AverageRating");
+
                     b.HasIndex("CoverFileId");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("TotalBookmarks");
+
+                    b.HasIndex("TotalViews");
 
                     b.HasIndex("UploaderId");
 
@@ -530,6 +554,8 @@ namespace NovelPlatform.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedDate");
+
                     b.HasIndex("NovelId", "CreatedBy")
                         .IsUnique();
 
@@ -605,9 +631,6 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.Property<Guid>("NovelId")
                         .HasColumnType("char(36)");
 
-                    b.Property<Guid?>("NovelId1")
-                        .HasColumnType("char(36)");
-
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("char(36)");
 
@@ -622,8 +645,6 @@ namespace NovelPlatform.Infrastructure.Migrations
                     b.HasIndex("LastChapterId");
 
                     b.HasIndex("NovelId");
-
-                    b.HasIndex("NovelId1");
 
                     b.HasIndex("UserId", "NovelId")
                         .IsUnique();
@@ -1117,15 +1138,11 @@ namespace NovelPlatform.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("NovelPlatform.Domain.Entities.Novel", null)
+                    b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
                         .WithMany()
                         .HasForeignKey("NovelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("NovelPlatform.Domain.Entities.Novel", "Novel")
-                        .WithMany()
-                        .HasForeignKey("NovelId1");
 
                     b.HasOne("NovelPlatform.Domain.Entities.User", null)
                         .WithMany()
