@@ -35,6 +35,9 @@ namespace NovelPlatform.Infrastructure.Persistence.Configurations
                 .WithOne(x => x.Author)
                 .HasForeignKey(x => x.AuthorId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(x => x.Slug).IsUnique();
+            builder.HasIndex(x => x.CreatedDate);
         }
     }
 }

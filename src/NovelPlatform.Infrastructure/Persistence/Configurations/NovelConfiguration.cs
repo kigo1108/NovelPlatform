@@ -12,6 +12,11 @@ namespace NovelPlatform.Infrastructure.Persistence.Configurations
             builder.HasKey(e => e.Id);
             
             builder.HasIndex(e => new { e.Status, e.TotalViews });
+            builder.HasIndex(e => e.Slug).IsUnique();
+            builder.HasIndex(e => e.TotalViews);
+            builder.HasIndex(e => e.AverageRating);
+            builder.HasIndex(e => e.TotalBookmarks);
+            builder.HasIndex(e => e.CreatedDate);
 
             builder.Property(e => e.Title).IsRequired().HasMaxLength(255);
             builder.Property(e => e.Status).IsRequired().HasMaxLength(50).HasConversion<string>();

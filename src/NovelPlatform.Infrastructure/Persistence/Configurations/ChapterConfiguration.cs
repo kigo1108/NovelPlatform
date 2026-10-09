@@ -27,6 +27,10 @@ namespace NovelPlatform.Infrastructure.Persistence.Configurations
                 .WithMany(n => n.Chapters)
                 .HasForeignKey(e => e.NovelId)
                 .OnDelete(DeleteBehavior.Cascade);
+            builder.HasIndex(e => e.NovelId);
+            builder.HasIndex(e => new { e.NovelId, e.ChapterNumber });
+            builder.HasIndex(e => e.PublishDate);
+            builder.HasIndex(e => e.CreatedDate);
         }
     }
 }
