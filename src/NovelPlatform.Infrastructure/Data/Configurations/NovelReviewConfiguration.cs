@@ -24,6 +24,8 @@ namespace NovelPlatform.Infrastructure.Data.Configurations
                 .WithMany(n => n.Reviews)
                 .HasForeignKey(x => x.NovelId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasIndex(x => x.CreatedDate);
         }
     }
 }

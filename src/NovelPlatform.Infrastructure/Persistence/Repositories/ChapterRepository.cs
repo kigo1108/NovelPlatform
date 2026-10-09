@@ -29,10 +29,10 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         public async Task<int> GetMaxChapterNumber(Guid novelId, CancellationToken ct)
         {
             var maxChapter = await _dbSet.Where(x => x.NovelId == novelId).MaxAsync(x => (int?)x.ChapterNumber);
-            return maxChapter ?? 0 ;
+            return maxChapter ?? 0;
         }
 
-        public async Task<(List<Chapter> Items, int Total)> GetPageAsync(Guid? userId,Guid novelId, string? keyword, int page, int pageSize, ChapterStatus? status, CancellationToken ct = default)
+        public async Task<(List<Chapter> Items, int Total)> GetPageAsync(Guid? userId, Guid novelId, string? keyword, int page, int pageSize, ChapterStatus? status, CancellationToken ct = default)
         {
             var q = _dbSet.AsNoTracking()
                 .Where(x => x.NovelId == novelId);
@@ -41,9 +41,9 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
                 q = q.Where(x => EF.Functions.Like(x.Title, $"%{keyword}%"));
             }
             q = q.Where(x =>
-            (userId.HasValue && x.Novel!.CreatedBy == userId.Value && (!status.HasValue || x.Status == status.Value))||(x.Status==ChapterStatus.Published));
+            (userId.HasValue && x.Novel!.CreatedBy == userId.Value && (!status.HasValue || x.Status == status.Value)) || (x.Status == ChapterStatus.Published));
             var total = await q.CountAsync(ct).ConfigureAwait(false);
-            var items= await q.OrderBy(x => x.ChapterNumber).ApplyPaging(page, pageSize).ToListAsync(ct).ConfigureAwait(false) ;
+            var items = await q.OrderBy(x => x.ChapterNumber).ApplyPaging(page, pageSize).ToListAsync(ct).ConfigureAwait(false);
             return (items, total);
         }
 
@@ -64,10 +64,25 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         public async Task<Chapter?> GetLatestPublishedChapterAsync(Guid NovelId, CancellationToken cancellationToken = default)
         {
             return await _dbSet.AsNoTracking()
-                .Where(c=> c.NovelId == NovelId)
-                .Where(c=> c.Status == ChapterStatus.Published)
-                .OrderByDescending(c=> c.ChapterNumber)
+                .Where(c => c.NovelId == NovelId)
+                .Where(c => c.Status == ChapterStatus.Published)
+                .OrderByDescending(c => c.ChapterNumber)
                 .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        public async Task<(Guid? PreviousId, Guid? NextId)> GetChapterNavigationAsync(Guid novelId, int currentChapterNumber, CancellationToken ct = default)
+        {
+            var previousId = await _dbSet.AsNoTracking()
+                .Where(c => c.NovelId == novelId && c.Status == ChapterStatus.Published && c.ChapterNumber < currentChapterNumber)
+                .OrderByDescending(c => c.ChapterNumber)
+                .Select(c => (Guid?)c.Id)
+                .FirstOrDefaultAsync(ct);
+            var nextId = await _dbSet.AsNoTracking()
+                .Where(c => c.NovelId == novelId && c.Status == ChapterStatus.Published && c.ChapterNumber > currentChapterNumber)
+                .OrderBy(c => c.ChapterNumber)
+                .Select(c => (Guid?)c.Id)
+                .FirstOrDefaultAsync(ct);
+            return (previousId, nextId);
         }
     }
 }

@@ -30,6 +30,8 @@ namespace NovelPlatform.Infrastructure.Data.Configurations
                 .WithMany(p => p.Replies)
                 .HasForeignKey(x => x.ParentId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasIndex(x => x.CreatedDate);
         }
     }
 }

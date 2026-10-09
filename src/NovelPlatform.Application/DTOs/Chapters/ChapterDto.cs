@@ -16,9 +16,11 @@ namespace NovelPlatform.Application.DTOs.Chapters
         DateTime CreatedDate
     )
     {
-        public bool IsLocked => Price > 0;
+        public bool IsPurchased { get; set; }
+        public bool IsLocked => Price > 0 && !IsPurchased;
+        public Guid? PreviousChapterId { get; set; }
+        public Guid? NextChapterId { get; set; }
 
-       
         public static ChapterDto MapToDto(Chapter entity, string novelTitle = "")
         {
             return new ChapterDto(
