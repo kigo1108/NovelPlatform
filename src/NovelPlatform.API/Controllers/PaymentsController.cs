@@ -72,9 +72,13 @@ namespace NovelPlatform.API.Controllers
         [SwaggerOperation(Summary = "VNPay Return URL", Description = "URL này dùng để chuyển hướng trình duyệt của User về sau khi thanh toán.")]
         public IActionResult VNPayReturn()
         {
-            // Đây là trang mà người dùng nhìn thấy sau khi quẹt thẻ xong.
-            // Thông thường ta sẽ redirect họ về Web Frontend (Vue/React) kèm tham số thành công/thất bại.
-            return Ok("Giao dịch đã hoàn tất. Bạn có thể đóng tab này và quay lại ứng dụng.");
+            var responseCode = Request.Query["vnp_ResponseCode"].ToString();
+            if (responseCode == "00")
+            {
+                var amount = decimal.TryParse(Request.Query["vnp_Amount"], out var raw) ? raw / 100m : 0m;
+                return Redirect($"http://localhost:5173/wallet?payment=success&amount={amount}");
+            }
+            return Redirect("http://localhost:5173/wallet?payment=failed");
         }
     }
 }
