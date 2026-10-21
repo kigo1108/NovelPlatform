@@ -7,8 +7,8 @@ echo ===================================================
 echo   KHOI NGUON TRUYEN - SERVICE MANAGER
 echo ===================================================
 echo.
-echo   [1] Bat cac dich vu (Redis, MinIO)
-echo   [2] Tat cac dich vu (Redis, MinIO)
+echo   [1] Bat cac dich vu (Redis, MinIO, Ngrok)
+echo   [2] Tat cac dich vu (Redis, MinIO, Ngrok)
 echo   [3] Kiem tra trang thai
 echo   [0] Thoat
 echo.
@@ -22,7 +22,7 @@ goto menu
 
 :start_services
 echo.
-echo [1/2] Dang kiem tra va khoi dong Redis...
+echo [1/3] Dang kiem tra va khoi dong Redis...
 tasklist /FI "IMAGENAME eq redis-server.exe" 2>NUL | find /I /N "redis-server.exe">NUL
 if "%ERRORLEVEL%"=="0" (
     echo - Redis dang chay roi!
@@ -32,7 +32,7 @@ if "%ERRORLEVEL%"=="0" (
 )
 
 echo.
-echo [2/2] Dang kiem tra va khoi dong MinIO...
+echo [2/3] Dang kiem tra va khoi dong MinIO...
 tasklist /FI "IMAGENAME eq minio.exe" 2>NUL | find /I /N "minio.exe">NUL
 if "%ERRORLEVEL%"=="0" (
     echo - MinIO dang chay roi!
@@ -42,8 +42,20 @@ if "%ERRORLEVEL%"=="0" (
     set MINIO_ROOT_PASSWORD=minioadmin
     start "MinIO Server" /MIN "C:\D\workandlearn\KhoiNguonTruyen\mino\minio.exe" server "C:\D\workandlearn\KhoiNguonTruyen\mino\data" --console-address ":9001"
 )
+
 echo.
-echo XONG! TAT CA DICH VU DA CHAY NGAM.
+echo [3/3] Dang kiem tra va khoi dong Ngrok (Port 5049)...
+tasklist /FI "IMAGENAME eq ngrok.exe" 2>NUL | find /I /N "ngrok.exe">NUL
+if "%ERRORLEVEL%"=="0" (
+    echo - Ngrok dang chay roi!
+) else (
+    echo - Dang bat Ngrok tren cong 5049...
+    start "Ngrok Tunnel (5049)" ngrok http 5049
+)
+
+echo.
+echo XONG! TAT CA DICH VU DA DUOC KHOI DONG.
+echo (Web UI Ngrok: http://127.0.0.1:4040)
 pause
 goto menu
 
@@ -53,6 +65,8 @@ echo Dang tat Redis...
 taskkill /F /IM redis-server.exe /T > NUL 2>&1
 echo Dang tat MinIO...
 taskkill /F /IM minio.exe /T > NUL 2>&1
+echo Dang tat Ngrok...
+taskkill /F /IM ngrok.exe /T > NUL 2>&1
 echo.
 echo TAT CA DICH VU DA DUNG!
 pause
@@ -67,6 +81,11 @@ if "%ERRORLEVEL%"=="0" (echo - Status: RUNNING) else (echo - Status: STOPPED)
 echo.
 echo [TRANG THAI MINIO]
 tasklist /FI "IMAGENAME eq minio.exe" | find "minio.exe" > NUL
+if "%ERRORLEVEL%"=="0" (echo - Status: RUNNING) else (echo - Status: STOPPED)
+
+echo.
+echo [TRANG THAI NGROK]
+tasklist /FI "IMAGENAME eq ngrok.exe" | find "ngrok.exe" > NUL
 if "%ERRORLEVEL%"=="0" (echo - Status: RUNNING) else (echo - Status: STOPPED)
 echo.
 pause
