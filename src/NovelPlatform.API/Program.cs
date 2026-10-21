@@ -67,9 +67,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
-app.UseAuthentication(); // BẮT BUỘC nằm trước UseAuthorization
-app.UseAuthorization();
 app.UseCors("AllowFrontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
 
 // Map các API Controllers
 app.MapControllers();
