@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelBookmark;
 using NovelPlatform.Application.Features.Bookmarks.Queries.GetMyBookmarkedNovels;
+using NovelPlatform.Application.Features.Bookmarks.Queries.IsStoryBookmarkedByUser;
 using Swashbuckle.AspNetCore.Annotations;
 using System;
 using System.Threading.Tasks;
@@ -54,6 +55,18 @@ namespace NovelPlatform.API.Controllers
             if (result.IsSuccess)
             {
                 return Ok();
+            }
+            return BadRequest(result.Error);
+        }
+
+        [HttpGet("novels/status")]
+        [SwaggerOperation(Summary = "Xem người dùng đã lưu truyện hay chưa", Description = "Truyền vào useid để xem người dùng đã lưu truyện hay chưa.")]
+        public async Task<IActionResult> IsNovelBookmarked([FromQuery] IsNovelBookmarkedByUserQuery query)
+        {
+            var result = await _mediator.Send(query);
+            if (result.IsSuccess)
+            {
+                return Ok(result.Data);
             }
             return BadRequest(result.Error);
         }
