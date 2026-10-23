@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+	<DefaultItemExcludes>$(DefaultItemExcludes);wwwroot\uploads\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +27,13 @@
   <ItemGroup>
     <ProjectReference Include="..\NovelPlatform.Infrastructure\NovelPlatform.Infrastructure.csproj" />
     <ProjectReference Include="..\NovelPlatform.Application\NovelPlatform.Application.csproj" />
+  </ItemGroup>
+
+  <!-- Bỏ qua thư mục uploads khỏi cơ chế theo dõi file của MSBuild, Hot Reload và dotnet watch -->
+  <ItemGroup>
+    <Content Remove="wwwroot\uploads\**" />
+    <None Remove="wwwroot\uploads\**" />
+    <Watch Remove="wwwroot\uploads\**" />
   </ItemGroup>
 
 </Project>
