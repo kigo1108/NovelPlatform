@@ -27,6 +27,33 @@ namespace NovelPlatform.API.Controllers
         [HttpPost("upload")]
         [Authorize]
         [RequestSizeLimit(10 * 1024 * 1024)] // Giới hạn 10MB
+        public async Task<IActionResult> UploadFile(IFormFile file, [FromForm] FileCategory category)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("File không hợp lệ");
+
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Guid? userId = null;
+            if (Guid.TryParse(userIdString, out var parsedUserId))
+                userId = parsedUserId;
+
+            using var stream = file.OpenReadStream();
+            var command = new UploadFileCommand(
+                FileStream: stream,
+                FileName: file.FileName,
+                ContentType: file.ContentType,
+                Length: file.Length,
+                Category: category,
+                UploadedById: userId
+            );
+
+            var result = await _mediator.Send(command);
+
+            if (result.IsSuccess)
+                return Ok(result);
+
+            return BadRequest(result);
+        }
 
         [HttpGet]
         [SwaggerOperation(Summary = "Lấy danh sách tệp tin", Description = "Lấy danh sách các tệp tin đã upload kèm phân trang.")]

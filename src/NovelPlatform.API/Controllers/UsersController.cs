@@ -60,7 +60,7 @@ namespace NovelPlatform.API.Controllers
             return BadRequest(result);
         }
 
-        [HttpPut("me/profile")]
+        [HttpPut("me/update/profile")]
         [SwaggerOperation(Summary = "Cập nhật hồ sơ cá nhân", Description = "Cập nhật thông tin của người dùng đang đăng nhập.")]
         public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileCommand command)
         {
