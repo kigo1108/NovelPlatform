@@ -53,7 +53,7 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
             var key = $"chapter:views:{request.ChapterId}";
             if (currentUserId.HasValue)
             {
-                await _mediator.Send(new SaveReadingHistoryCommand(currentUserId.Value, chapter.NovelId, request.ChapterId));
+                await _mediator.Send(new SaveReadingHistoryCommand(currentUserId.Value, chapter.NovelId, request.ChapterId, chapter.ChapterNumber));
             }
             if (!string.IsNullOrEmpty(chapterContent))
             {

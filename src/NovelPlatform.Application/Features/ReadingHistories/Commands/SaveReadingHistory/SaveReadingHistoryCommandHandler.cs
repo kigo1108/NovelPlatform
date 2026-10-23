@@ -3,6 +3,8 @@ using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Repositories;
+using System.Data;
+using System.Threading.Channels;
 
 namespace NovelPlatform.Application.Features.ReadingHistories.Commands.SaveReadingHistory
 {
@@ -10,10 +12,12 @@ namespace NovelPlatform.Application.Features.ReadingHistories.Commands.SaveReadi
     {
         // TODO: Inject IReadingHistoryRepo, ICurrentUserContext, IUnitOfWork
         private readonly IReadingHistoryRepo _readingHistoryRepo;
+        private readonly IChapterRepo _chapterRepo;
 
-        public SaveReadingHistoryCommandHandler(IReadingHistoryRepo readingHistoryRepo)
+        public SaveReadingHistoryCommandHandler(IReadingHistoryRepo readingHistoryRepo, IChapterRepo chapterRepo)
         {
             _readingHistoryRepo = readingHistoryRepo;
+            _chapterRepo = chapterRepo;
         }
         public async Task<Result<bool>> Handle(SaveReadingHistoryCommand request, CancellationToken cancellationToken)
         {
@@ -31,8 +35,11 @@ namespace NovelPlatform.Application.Features.ReadingHistories.Commands.SaveReadi
             }
             else
             {
-                readingHistory.LastChapterId = request.ChapterId;
-                readingHistory.NovelId  = request.NovelId;
+                var currentChapterNumber = readingHistory.LastChapter?.ChapterNumber;
+                if (request.chapterNumber > currentChapterNumber)
+                {
+                    readingHistory.LastChapterId = request.ChapterId;
+                }
                 readingHistory.UpdatedDate = DateTime.UtcNow;
                 _readingHistoryRepo.Update(readingHistory);
             }
