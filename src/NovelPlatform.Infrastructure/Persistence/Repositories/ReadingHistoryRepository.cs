@@ -17,7 +17,9 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
 
         public async Task<ReadingHistory?> GetByUserAndNovelAsync(Guid userId, Guid novelId, CancellationToken ct = default)
         {
-            return await _dbSet.FirstOrDefaultAsync(u => u.UserId == userId && u.NovelId == novelId, ct);
+            return await _dbSet
+                .Include(u => u.LastChapter)
+                .FirstOrDefaultAsync(u => u.UserId == userId && u.NovelId == novelId, ct);
         }
 
         public async Task<(List<ReadingHistory> Items, int TotalCount)> GetPagedHistoryByUserAsync(Guid userId, int pageIndex, int pageSize, CancellationToken ct = default)
