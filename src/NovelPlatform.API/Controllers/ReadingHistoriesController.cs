@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.Application.Features.ReadingHistories.Queries.GetMyReadingHistory;
+using NovelPlatform.Application.Features.ReadingHistories.Queries.GetNovelReadingHistory;
 using System.Threading.Tasks;
 
 namespace NovelPlatform.API.Controllers
@@ -22,7 +23,16 @@ namespace NovelPlatform.API.Controllers
         public async Task<IActionResult> GetMyReadingHistory([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
         {
             var result = await _mediator.Send(new GetMyReadingHistoryQuery(pageIndex, pageSize));
-            return Ok(result);
+            if (result.IsSuccess) return Ok(result.Data);
+            return BadRequest(result.Error);
+        }
+
+        [HttpGet("novels/{novelId:guid}")]
+        public async Task<IActionResult> GetMyReadingHistoryByNovel(Guid novelId)
+        {
+            var result = await _mediator.Send(new GetNovelReadingHistoryQuery(novelId));
+            if (result.IsSuccess) return Ok(result.Data);
+            return BadRequest(result.Error);
         }
     }
 }
