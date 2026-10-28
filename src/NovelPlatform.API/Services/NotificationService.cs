@@ -1,6 +1,7 @@
 ﻿using Amazon.S3.Model;
 using Microsoft.AspNetCore.SignalR;
 using NovelPlatform.API.Hubs;
+using NovelPlatform.Application.DTOs.Notifications;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Enums;
@@ -31,7 +32,7 @@ namespace NovelPlatform.API.Services
             await _notificationRepo.SaveChangesAsync(ct);
 
             // Gửi thông báo đến người dùng thông qua SignalR
-            await _hubContext.Clients.User(userId.ToString()).SendAsync("ReceiveNotification", notification, ct);
+            await _hubContext.Clients.User(userId.ToString()).SendAsync("ReceiveNotification", NotificationDto.MapToDto(notification), ct);
             return true;
         }
 
@@ -51,7 +52,7 @@ namespace NovelPlatform.API.Services
 
             // Gửi thông báo đến người dùng thông qua SignalR
             var sendTasks = notifications.Select(notification => _hubContext.Clients.User(notification.UserId.ToString())
-                .SendAsync("ReceiveNotification", notification, ct)
+                .SendAsync("ReceiveNotification", NotificationDto.MapToDto(notification), ct)
                 );
             await Task.WhenAll(sendTasks);
             return result;
