@@ -18,6 +18,7 @@ public static class ApplicationServiceExtensions
             });
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
         services.AddScoped<NovelPlatform.Application.Jobs.ISendChapterNotificationJob, NovelPlatform.Application.Jobs.SendChapterNotificationJob>();
+        services.AddScoped<NovelPlatform.Application.Jobs.ISendNovelCreatedNotificationJob, NovelPlatform.Application.Jobs.SendNovelCreatedNotificationJob>();
         return services;
     }
 }

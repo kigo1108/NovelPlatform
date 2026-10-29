@@ -6,5 +6,6 @@ namespace NovelPlatform.Application.Interfaces
     {
         string SchedulePublishChapterJob(Guid chapterId, DateTime scheduledDate);
         void EnqueueSendChapterNotificationJob(Guid chapterId);
+        void EnqueueSendNovelCreatedNotificationJob(Guid novelId);
     }
 }
