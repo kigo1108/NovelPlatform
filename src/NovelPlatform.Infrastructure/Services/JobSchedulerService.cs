@@ -28,5 +28,12 @@ namespace NovelPlatform.Infrastructure.Services
                 job => job.ExecuteAsync(chapterId)
             );
         }
+
+        public void EnqueueSendNovelCreatedNotificationJob(Guid novelId)
+        {
+            _backgroundJobClient.Enqueue<ISendNovelCreatedNotificationJob>(
+                job => job.ExecuteAsync(novelId)
+            );
+        }
     }
 }

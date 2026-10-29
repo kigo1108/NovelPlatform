@@ -17,9 +17,8 @@ public class CreateNovelCommandHandlerTests
     private readonly Mock<ICurrentUserContext> _currentUserMock;
     private readonly Mock<IAuthorRepo> _authorRepoMock;
     private readonly Mock<IFileStorageRepo> _fileStorageRepoMock;
-    private readonly Mock<IUserRepo> _userRepoMock;
-    private readonly Mock<INotificationService> _notificationServiceMock;
     private readonly Mock<IGenreRepo> _genreRepoMock;
+    private readonly Mock<IJobSchedulerService> _jobSchedulerService;
     private readonly CreateNovelCommandHandler _handler;
 
     public CreateNovelCommandHandlerTests()
@@ -28,13 +27,11 @@ public class CreateNovelCommandHandlerTests
         _currentUserMock = new Mock<ICurrentUserContext>();
         _authorRepoMock = new Mock<IAuthorRepo>();
         _fileStorageRepoMock = new Mock<IFileStorageRepo>();
-        _userRepoMock = new Mock<IUserRepo>();
-        _notificationServiceMock = new Mock<INotificationService>();
+        _jobSchedulerService = new Mock<IJobSchedulerService>();
         _genreRepoMock = new Mock<IGenreRepo>();
         _handler = new CreateNovelCommandHandler(
         _novelRepoMock.Object, _currentUserMock.Object, _authorRepoMock.Object,
-        _fileStorageRepoMock.Object, _userRepoMock.Object,
-        _notificationServiceMock.Object, _genreRepoMock.Object);
+        _fileStorageRepoMock.Object, _genreRepoMock.Object, _jobSchedulerService.Object);
     }
 
     [Fact]
@@ -121,9 +118,7 @@ public class CreateNovelCommandHandlerTests
         .Returns(Task.CompletedTask);
         _novelRepoMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _novelRepoMock.Setup(x => x.GetNovelWithDetailsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Novel { Id = Guid.NewGuid(), Title = "Test", CreatedBy = userId });
-        _notificationServiceMock.Setup(x => x.SendNotificationToUserAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<NotificationType>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        _userRepoMock.Setup(x => x.GetByUserNameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(new User { Id = userId, Username = "testuser" });
-        _notificationServiceMock.Setup(x => x.SendNotificationToUserAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<NotificationType>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _jobSchedulerService.Setup(x => x.EnqueueSendNovelCreatedNotificationJob(It.IsAny<Guid>()));
         var result = await _handler.Handle(command, CancellationToken.None);
         if (!result.IsSuccess)
         {
