@@ -1,8 +1,9 @@
-using MediatR;
+﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.API.Models.Chapters;
 using NovelPlatform.Application.Features.Chapters.Commands.BulkUploadEpub;
+using NovelPlatform.Application.Features.Chapters.Commands.BulkUploadTxt;
 using NovelPlatform.Application.Features.Chapters.Commands.CreateChapter;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChapterById;
 using NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent;
@@ -10,6 +11,7 @@ using NovelPlatform.Application.Features.Chapters.Queries.GetChaptersByNovel;
 using NovelPlatform.Application.Features.Chapters.Commands.PublishChapter;
 using Swashbuckle.AspNetCore.Annotations;
 using NovelPlatform.Application.Features.Chapters.Commands.ScheduleChapter;
+using NovelPlatform.Domain.Enums;
 
 namespace NovelPlatform.API.Controllers
 {
@@ -85,15 +87,41 @@ namespace NovelPlatform.API.Controllers
             {
                 return Ok(new { Message = $"Đã bóc tách và thêm thành công {result.Data} chương!" });
             }
+                        return BadRequest(result.Error);
+        }
+
+        [HttpPost("novels/{novelId}/chapters/upload-txt-bulk")]
+        [Authorize]
+        [SwaggerOperation(Summary = "Thêm chương hàng loạt bằng file TXT", Description = "Tải lên 1 file .txt chứa nhiều chương. Hệ thống sẽ tự động tách từng chương dựa trên mẫu 'Chương [số]' và lưu trữ.")]
+        public async Task<IActionResult> UploadTxtBulk(Guid novelId, [FromForm] BulkUploadTxtRequest request)
+        {
+            if (request.TxtFile == null || request.TxtFile.Length == 0)
+            {
+                return BadRequest("Vui lòng tải lên file TXT hợp lệ.");
+            }
+
+            string textContent;
+            using (var reader = new StreamReader(request.TxtFile.OpenReadStream(), System.Text.Encoding.UTF8))
+            {
+                textContent = await reader.ReadToEndAsync();
+            }
+
+            var command = new BulkUploadTxtCommand(novelId, textContent, request.PricePerChapter);
+            var result = await _mediator.Send(command);
+
+            if (result.IsSuccess)
+            {
+                return Ok(new { Message = $"Đã bóc tách và thêm thành công {result.Data} chương!" });
+            }
             return BadRequest(result.Error);
         }
 
 
         [HttpGet("novels/{novelId}/chapters")]
         [SwaggerOperation(Summary = "Lấy danh sách chương của truyện", Description = "Trả về danh sách các chương đã xuất bản (Published), hỗ trợ phân trang.")]
-        public async Task<IActionResult> GetChaptersByNovel(Guid novelId, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        public async Task<IActionResult> GetChaptersByNovel(Guid novelId, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] ChapterStatus? status = null )
         {
-            var query = new GetChaptersByNovelQuery(novelId, keyword, page, pageSize);
+            var query = new GetChaptersByNovelQuery(novelId, keyword, page, pageSize, status);
             var result = await _mediator.Send(query);
             if (result.IsSuccess)
             {
