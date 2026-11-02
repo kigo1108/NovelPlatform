@@ -1,4 +1,4 @@
-using NovelPlatform.Domain.Common;
+﻿using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Enums;
 using System.Security.Cryptography.X509Certificates;
