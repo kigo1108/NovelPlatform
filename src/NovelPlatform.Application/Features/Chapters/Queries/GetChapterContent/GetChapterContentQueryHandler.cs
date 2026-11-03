@@ -36,13 +36,14 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterContent
             var currentUserId = _currentUserContext.UserId;
             var chapter = await _chapterRepo.GetByIdAsync(request.ChapterId);
             if (chapter == null) return Result<string>.Fail(new Error(ErrorCode.ChapterNotFound, "Chapter không tồn tại"));
+            bool isAuthor = currentUserId.HasValue && chapter.CreatedBy == currentUserId.Value;
             if (chapter.Status != ChapterStatus.Published)
             {
-                if (chapter.CreatedBy != currentUserId) return Result<String>.Fail(new Error(ErrorCode.CantReadChapter, "Chương này chỉ tác giả mới có quyền xem"));
+                if (!isAuthor) return Result<String>.Fail(new Error(ErrorCode.CantReadChapter, "Chương này chỉ tác giả mới có quyền xem"));
             }
             var chapterPrice = chapter.Price;
             
-            if (chapterPrice > 0)
+            if (!isAuthor && chapterPrice > 0)
             {
                 if (currentUserId == null) return Result<string>.Fail(new Error(ErrorCode.UserNotLoggedIn, "Bạn chưa đăng nhập"));
                 var purchase = await _purchaseRepo.GetPurchaseAsync(currentUserId.Value, request.ChapterId, cancellationToken);
