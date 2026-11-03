@@ -25,6 +25,8 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChapterById
             var chapter = await _chapterRepo.GetChapterForReadAsync(request.ChapterId, userId, cancellationToken);
             if (chapter == null) return Result<ChapterDto>.Fail(new Error(ErrorCode.ChapterNotFound, "Không tìm thấy chapter"));
             var dto = ChapterDto.MapToDto(chapter);
+            bool isAuthor = userId.HasValue && chapter.CreatedBy == userId.Value;
+            dto.IsPurchased = isAuthor || chapter.Price == 0;
             //lấy thông tin chương trước và chương sau
             var nav = await _chapterRepo.GetChapterNavigationAsync(chapter.NovelId, chapter.ChapterNumber, cancellationToken);
             dto.PreviousChapterId = nav.PreviousId;
