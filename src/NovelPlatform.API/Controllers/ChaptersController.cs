@@ -1,4 +1,7 @@
-﻿using MediatR;
+﻿using NovelPlatform.Application.Features.Chapters.Commands.BulkUnpublishChapters;
+using NovelPlatform.Application.Features.Chapters.Commands.BulkDeleteChapters;
+using NovelPlatform.Application.Features.Chapters.Commands.BulkPublishChapters;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovelPlatform.API.Models.Chapters;
@@ -204,6 +207,73 @@ namespace NovelPlatform.API.Controllers
             {
                 return Ok(result.Data);
             }
+            return BadRequest(result.Error);
+        }
+
+        [HttpPatch("novels/{novelId}/chapters/bulk-publish")]
+        [Authorize]
+        [SwaggerOperation(Summary = "Xuất bản chương hàng loạt", Description = "Xuất bản hoặc lên lịch hẹn giờ cho nhiều chương cùng lúc.")]
+        public async Task<IActionResult> BulkPublishChapters(Guid novelId, [FromBody] BulkPublishChaptersRequest request)
+        {
+            if (request.Items == null || request.Items.Count == 0)
+            {
+                return BadRequest("Danh sách chương xuất bản không được để trống.");
+            }
+
+            var items = request.Items
+                .Select(x => new BulkPublishChapterItem(x.ChapterId, x.ScheduledDate))
+                .ToList();
+
+            var command = new BulkPublishChaptersCommand(novelId, items);
+            var result = await _mediator.Send(command);
+
+            if (result.IsSuccess)
+            {
+                return Ok();
+            }
+
+            return BadRequest(result.Error);
+        }
+
+        [HttpDelete("novels/{novelId}/chapters/bulk-delete")]
+        [Authorize]
+        [SwaggerOperation(Summary = "Xoá chương hàng loạt", Description = "Xoá mềm nhiều chương cùng lúc. Tự động cập nhật lại tổng số chương và chương mới nhất của truyện.")]
+        public async Task<IActionResult> BulkDeleteChapters(Guid novelId, [FromBody] BulkDeleteChaptersRequest request)
+        {
+            if (request.ChapterIds == null || request.ChapterIds.Count == 0)
+            {
+                return BadRequest("Danh sách chương cần xoá không được để trống.");
+            }
+
+            var command = new BulkDeleteChaptersCommand(novelId, request.ChapterIds);
+            var result = await _mediator.Send(command);
+
+            if (result.IsSuccess)
+            {
+                return Ok();
+            }
+
+            return BadRequest(result.Error);
+        }
+
+        [HttpPatch("novels/{novelId}/chapters/bulk-unpublish")]
+        [Authorize]
+        [SwaggerOperation(Summary = "Thu hồi xuất bản chương hàng loạt", Description = "Chuyển các chương đã xuất bản hoặc đã lên lịch hẹn giờ về trạng thái nháp (Draft).")]
+        public async Task<IActionResult> BulkUnpublishChapters(Guid novelId, [FromBody] BulkUnpublishChaptersRequest request)
+        {
+            if (request.ChapterIds == null || request.ChapterIds.Count == 0)
+            {
+                return BadRequest("Danh sách chương cần thu hồi không được để trống.");
+            }
+
+            var command = new BulkUnpublishChaptersCommand(novelId, request.ChapterIds);
+            var result = await _mediator.Send(command);
+
+            if (result.IsSuccess)
+            {
+                return Ok();
+            }
+
             return BadRequest(result.Error);
         }
     }

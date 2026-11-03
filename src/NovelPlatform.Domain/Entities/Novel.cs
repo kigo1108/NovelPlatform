@@ -1,4 +1,4 @@
-using NovelPlatform.Domain.Common;
+﻿using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Enums;
 using System;
 
@@ -42,15 +42,18 @@ namespace NovelPlatform.Domain.Entities
         public DateTime? LatestChapterDate { get; private set; }
 
         // Domain Methods
-        public void IncrementChapterCount()
+        public void IncrementChapterCount(int count = 1)
         {
-            TotalChapters++;
+            if (count > 0)
+            {
+                TotalChapters += count;
+            }
         }
 
-        public void DecrementChapterCount()
+        public void DecrementChapterCount(int count = 1)
         {
             if (TotalChapters > 0)
-                TotalChapters--;
+                TotalChapters -= Math.Min(count, TotalChapters);
         }
 
         public void IncrementBookmark()

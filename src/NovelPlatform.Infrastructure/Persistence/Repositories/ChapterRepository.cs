@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Repositories;
@@ -61,13 +61,26 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             return await _dbSet.Include(c => c.Novel).FirstOrDefaultAsync(c => c.Id == chapterId, ct);
         }
 
-        public async Task<Chapter?> GetLatestPublishedChapterAsync(Guid NovelId, CancellationToken cancellationToken = default)
+        public async Task<Chapter?> GetLatestPublishedChapterAsync(Guid NovelId,List<Guid>? excludedIds = null, CancellationToken cancellationToken = default)
         {
-            return await _dbSet.AsNoTracking()
-                .Where(c => c.NovelId == NovelId)
-                .Where(c => c.Status == ChapterStatus.Published)
+            var baseQuery = _dbSet.AsNoTracking()
+        .Where(c => c.NovelId == NovelId)
+        .Where(c => c.Status == ChapterStatus.Published);
+
+            if (excludedIds == null || !excludedIds.Any())
+            {
+                return await baseQuery
+                    .OrderByDescending(c => c.ChapterNumber)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+
+            var excludedSet = excludedIds.ToHashSet();
+
+            var publishedChapters = await baseQuery
                 .OrderByDescending(c => c.ChapterNumber)
-                .FirstOrDefaultAsync(cancellationToken);
+                .ToListAsync(cancellationToken);
+
+            return publishedChapters.FirstOrDefault(c => !excludedSet.Contains(c.Id));
         }
 
         public async Task<(Guid? PreviousId, Guid? NextId)> GetChapterNavigationAsync(Guid novelId, int currentChapterNumber, CancellationToken ct = default)
@@ -83,6 +96,29 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
                 .Select(c => (Guid?)c.Id)
                 .FirstOrDefaultAsync(ct);
             return (previousId, nextId);
+        }
+
+        public async Task<List<Chapter>> GetChaptersByIdsAsync(Guid novelId, List<Guid> ids, CancellationToken ct = default)
+        {
+            var results = new List<Chapter>();
+            if (ids == null || ids.Count == 0) return results;
+
+            foreach (var chunk in ids.Chunk(1000))
+            {
+                // Biến mảng Guid thành chuỗi: 'id1','id2','id3'
+                var inClause = string.Join(",", chunk.Select(id => $"'{id}'"));
+
+                // Gọi thẳng câu SQL chuẩn của MySQL, bỏ qua lỗi dịch .Contains() của thư viện Oracle
+                var sql = $"SELECT * FROM `chapters` WHERE `NovelId` = '{novelId}' AND `Id` IN ({inClause})";
+
+                var list = await _dbSet
+                    .FromSqlRaw(sql)
+                    .ToListAsync(ct);
+
+                results.AddRange(list);
+            }
+
+            return results;
         }
     }
 }
