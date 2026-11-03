@@ -22,10 +22,10 @@ namespace NovelPlatform.Infrastructure.Services
             );
         }
 
-        public void EnqueueSendChapterNotificationJob(Guid chapterId)
+        public void EnqueueSendChapterNotificationJob(Guid chapterId, int chapterCount = 1)
         {
             _backgroundJobClient.Enqueue<ISendChapterNotificationJob>(
-                job => job.ExecuteAsync(chapterId)
+                job => job.ExecuteAsync(chapterId, chapterCount)
             );
         }
 
