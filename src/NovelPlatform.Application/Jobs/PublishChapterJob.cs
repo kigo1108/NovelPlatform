@@ -22,7 +22,7 @@ namespace NovelPlatform.Application.Jobs
         public async Task ExecuteAsync(Guid chapterId)
         {
             // Tới giờ G, Hangfire tự động ném việc này lại cho Hàm thực thi (PublishChapterCommand) để nó làm
-            await _mediator.Send(new PublishChapterCommand(chapterId));
+            await _mediator.Send(new PublishChapterCommand(chapterId, IsSystemCall: true));
         }
     }
 }
