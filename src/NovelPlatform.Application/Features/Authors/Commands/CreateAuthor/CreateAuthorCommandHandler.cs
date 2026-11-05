@@ -54,7 +54,7 @@ namespace NovelPlatform.Application.Features.Authors.Commands.CreateAuthor
             await _authorRepo.SaveChangesAsync(ct);
 
             // Gửi thông báo đăng kí tác giả
-            await _notificationService.SendNotificationToUserAsync(newAuthor.CreatedBy!.Value, "Đăng ký tác giả thành công", "Bạn đã đăng ký tác giả thành công. Vui lòng chờ xét duyệt.",NotificationType.Account, ct);
+            await _notificationService.SendNotificationToUserAsync(newAuthor.CreatedBy!.Value, "Đăng ký tác giả thành công", "Bạn đã đăng ký tác giả thành công. Vui lòng chờ xét duyệt.",NotificationType.Author, ct);
             var adminIds = await _userRepo.GetUserIdsByPermissionAsync(Permissions.Author.Approve, ct);
             await _notificationService.SendNotificationToUsersAsync(adminIds, "Có tác giả mới đăng ký", $"Tác giả {newAuthor.Name} vừa đăng ký. Vui lòng kiểm tra và xét duyệt.", NotificationType.Account, ct);
             return Result<AuthorDto>.Ok(AuthorDto.MapToDto(newAuthor));
