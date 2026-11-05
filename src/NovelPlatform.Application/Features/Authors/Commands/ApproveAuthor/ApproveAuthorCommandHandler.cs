@@ -29,7 +29,7 @@ namespace NovelPlatform.Application.Features.Authors.Commands.ApproveAuthor
             author.Status = request.Status;
             await _authorRepo.SaveChangesAsync(ct);
             // Gửi thông báo đến Người đăng kí tạo tác giả
-            await _notificationService.SendNotificationToUserAsync(author.CreatedBy!.Value, "Xét duyệt tác giả", "Tác giả của bạn đã được xét duyệt.", NotificationType.System, ct);
+            await _notificationService.SendNotificationToUserAsync(author.CreatedBy!.Value, "Xét duyệt tác giả", "Tác giả của bạn đã được xét duyệt.", NotificationType.Author, ct);
             return Result<AuthorDto>.Ok(AuthorDto.MapToDto(author));
         }
     }

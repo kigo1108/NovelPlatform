@@ -27,7 +27,7 @@ namespace NovelPlatform.Application.Features.Novels.Commands.SendNovelCreatedNot
             var novel = await _novelRepo.GetByIdAsync(request.NovelId, ct);
             if (novel == null) return Result.Fail(new Error(ErrorCode.NovelNotFound, "Không tìm thấy tiểu thuyết"));
             var authorId = novel.CreatedBy ?? novel.UploaderId;
-            await _notificationService.SendNotificationToUserAsync(authorId, "Đăng ký đăng truyện thành công", "Bạn đã đăng ký đăng truyện thành công. Vui lòng chờ xét duyệt.", NotificationType.Novel, ct);
+            await _notificationService.SendNotificationToUserAsync(authorId, "Đăng ký đăng truyện thành công", "Bạn đã đăng ký đăng truyện thành công. Vui lòng chờ xét duyệt.", NotificationType.Novels, ct);
             var adminIds = await _userRepo.GetUserIdsByPermissionAsync(Permissions.Novel.Approve, ct);
             var targetAdminIds = adminIds.Where(id => id != authorId).ToList();
             if (targetAdminIds.Any())
