@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using NovelPlatform.Domain.Entities;
 using NovelPlatform.Domain.Repositories;
-using Microsoft.EntityFrameworkCore;
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace NovelPlatform.Infrastructure.Persistence.Repositories
 {
@@ -45,6 +48,27 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             }
 
             return result;
+        }
+
+        public async Task<(List<UserProfile> Item, int TotalCount)> GetUsersPagingAsync(string? searchKeyWord, int pageNumber, int pageSize, CancellationToken ct = default)
+        {
+            var query = _dbSet.AsNoTracking()
+                .Include(u => u.User)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchKeyWord))
+            {
+                var pattern = $"%{searchKeyWord}%";
+
+                query = query.Where(u =>
+                    (u.DisplayName != null && EF.Functions.Like(u.DisplayName, pattern)) ||
+                    (u.User != null && u.User.Email != null && EF.Functions.Like(u.User.Email, pattern)) ||
+                    (u.User != null && u.User.Username != null && EF.Functions.Like(u.User.Username, pattern))
+                );
+            }
+            var total = await query.CountAsync(ct).ConfigureAwait(false);
+            var items = await query.OrderBy(u => u.CreatedDate).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+            return (items, total);
         }
     }
 }
