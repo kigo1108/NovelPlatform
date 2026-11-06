@@ -9,6 +9,7 @@ using NovelPlatform.Application.Features.Roles.Queries.GetUserPermissions;
 using NovelPlatform.Application.Features.Roles.Queries.GetUserRoles;
 using NovelPlatform.Application.Features.Users.Commands.UpdateUserProfile;
 using NovelPlatform.Application.Features.Users.Queries.GetUserProfile;
+using NovelPlatform.Application.Features.Users.Queries.GetUsers;
 using Swashbuckle.AspNetCore.Annotations;
 using System.Security.Claims;
 
@@ -54,7 +55,7 @@ namespace NovelPlatform.API.Controllers
 
             if (result.IsSuccess)
             {
-                return Ok(result);
+                return Ok(result.Data);
             }
 
             return BadRequest(result);
@@ -135,6 +136,16 @@ namespace NovelPlatform.API.Controllers
         {
             var result = await _mediator.Send(new RemovePermissionFromUserCommand(id, permissionKey));
             if (result.IsSuccess) return NoContent();
+            return BadRequest(result.Error);
+        }
+
+        [HttpGet("Users")]
+        [Authorize(Policy = "RequireRootRole")]
+        [SwaggerOperation(Summary = "[Admin] Lấy danh sách User", Description = "Yêu cầu quyền 'user.manage'. Lấy danh sách User có phân trang")]
+        public async Task<IActionResult> GetUsers([FromQuery] GetUsersQuery query)
+        {
+            var result = await _mediator.Send(query);
+            if (result.IsSuccess) return Ok(result.Data);
             return BadRequest(result.Error);
         }
     }
