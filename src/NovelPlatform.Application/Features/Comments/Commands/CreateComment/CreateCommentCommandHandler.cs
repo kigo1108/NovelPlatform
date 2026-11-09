@@ -40,16 +40,18 @@ namespace NovelPlatform.Application.Features.Comments.Commands.CreateComment
                 var chapterExists = await _chapterRepo.ExistsAsync(request.ChapterId.Value, cancellationToken);
                 if (!chapterExists) return Result<Guid>.Fail(new Error(ErrorCode.ChapterNotFound, "Chương không tồn tại"));
             }
+            Guid? targetParentId = null;
             if (request.ParentId.HasValue)
             {
-                var parentCommentExists = await _commentRepo.ParentCommentExistsAsync(request.ParentId.Value, request.NovelId, request.ChapterId, cancellationToken);
-                if (!parentCommentExists) return Result<Guid>.Fail(new Error(ErrorCode.CommentNotFound, "Bình luận cha không tồn tại"));
+                var parentComment = await _commentRepo.GetParentCommentAsync(request.ParentId.Value, request.NovelId, request.ChapterId, cancellationToken);
+                if (parentComment == null) return Result<Guid>.Fail(new Error(ErrorCode.CommentNotFound, "Bình luận cha không tồn tại"));
+                targetParentId = parentComment.ParentId ?? parentComment.Id;
             }
             var comment = new Comment
             {
                 NovelId = request.NovelId,
                 ChapterId = request.ChapterId,
-                ParentId = request.ParentId,
+                ParentId = targetParentId,
                 Content = request.Content,
             };
             await _commentRepo.AddAsync(comment, cancellationToken);

@@ -10,6 +10,7 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
         int PageNumber = 1,
         int PageSize = 10,
         Guid? AuthorId = null,
+        Guid? UploaderId = null,
         NovelType? type = null,
         NovelStatus? Status = null,
         string? SearchKeyword = null,

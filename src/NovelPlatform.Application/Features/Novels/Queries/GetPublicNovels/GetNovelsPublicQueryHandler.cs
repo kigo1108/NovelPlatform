@@ -24,7 +24,7 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
                 request.PageNumber, 
                 request.PageSize, 
                 request.AuthorId, 
-                null,
+                request.UploaderId,
                 request.type,
                 request.Status, 
                 true,
