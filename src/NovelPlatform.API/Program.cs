@@ -1,4 +1,4 @@
-﻿using Hangfire;
+using Hangfire;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using NovelPlatform.API.Extensions;
 using NovelPlatform.API.Hubs;
@@ -26,8 +26,9 @@ builder.AddCustomSerilog();
 // Đăng ký Health Checks
 builder.Services.AddCustomHealthChecks(builder.Configuration);
 
-//Đăng kí CORS
+// Đăng ký CORS
 builder.Services.AddCustomCors(builder.Configuration);
+
 // 2. Đăng ký dịch vụ của các tầng (Application & Infrastructure)
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -68,16 +69,20 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowFrontend");
+
+// Phục vụ file tĩnh từ wwwroot (cho phép truy cập trực tiếp /uploads/...)
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
-
 
 // Map các API Controllers
 app.MapControllers();
 
 // Đăng ký SignalR Hub
 app.MapHub<NotificationHub>("/hubs/notifications");
-// Khởi chạy giao diện UI của Hangfire (có thể giới hạn quyền admin sau)
+
+// Khởi chạy giao diện UI của Hangfire
 app.UseHangfireDashboard("/hangfire");
 
 // Hẹn giờ chạy Job (Cron Job: Chạy mỗi 15 phút)
@@ -86,6 +91,7 @@ RecurringJob.AddOrUpdate<ViewSyncJob>(
     job => job.ExecuteAsync(),
     "*/15 * * * *" 
 );
+
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = async (context, report) =>
@@ -103,8 +109,6 @@ app.MapHealthChecks("/health", new HealthCheckOptions
         };
         await context.Response.WriteAsJsonAsync(result);
     }
-}
-);
-
+});
 
 app.Run();

@@ -17,13 +17,17 @@ namespace NovelPlatform.Application.DTOs.Comments
         Guid? UserAvatarId = null,
         string? AvatarFilePath = null,
         bool IsAuthor = false,
+        string? ReplyToUserName = null,
+        Guid? ReplyToUserId = null,
         List<CommentDto>? Replies = null
     )
     {
         public static CommentDto MapToDto(
             Comment comment,
             Dictionary<Guid, (string UserName, Guid? AvatarId, string? AvatarFilePath)>? userDict = null,
-            Guid? uploaderId = null)
+            Guid? uploaderId = null,
+            string? replyToUserName = null,
+            Guid? replyToUserId = null)
         {
             string? userName = null;
             Guid? userAvatarId = null;
@@ -57,7 +61,9 @@ namespace NovelPlatform.Application.DTOs.Comments
                 userAvatarId,
                 avatarFilePath,
                 isAuthor,
-                comment.Replies?.Select(r => MapToDto(r, userDict, uploaderId)).ToList()
+                replyToUserName,
+                replyToUserId,
+                comment.Replies?.Select(r => MapToDto(r, userDict, uploaderId, userName, comment.CreatedBy)).ToList()
             );
         }
     }
