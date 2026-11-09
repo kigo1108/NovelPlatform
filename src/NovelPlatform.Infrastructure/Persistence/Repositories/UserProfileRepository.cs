@@ -37,13 +37,32 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             // Việc dùng vòng lặp Query từng người một sẽ không ảnh hưởng đến hiệu năng, mà lại triệt tiêu 100% con Bug của EF Core
             foreach (var id in userIds)
             {
-                var user = await _dbSet
+                var profile = await _dbSet
+                    .Include(x => x.User)
                     .Include(x => x.AvatarFile) // Join bảng AvatarFile để lấy FilePath
-                    .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+                    .FirstOrDefaultAsync(x => x.UserId == id || x.Id == id, cancellationToken);
 
-                if (user != null)
+                if (profile != null)
                 {
-                    result[id] = (user.DisplayName ?? "Người dùng ẩn danh", user.AvatarFileId, user.AvatarFile?.FilePath);
+                    var name = !string.IsNullOrWhiteSpace(profile.DisplayName)
+                        ? profile.DisplayName
+                        : (!string.IsNullOrWhiteSpace(profile.User?.Username) ? profile.User.Username : "Người dùng ẩn danh");
+
+                    var avatarPath = profile.AvatarFileId.HasValue
+                        ? $"/api/v1/files/{profile.AvatarFileId.Value}/preview"
+                        : profile.AvatarFile?.FilePath;
+
+                    result[id] = (name, profile.AvatarFileId, avatarPath);
+                }
+                else
+                {
+                    // Fallback sang bảng Users nếu người dùng chưa cập nhật UserProfile
+                    var user = await _context.Set<User>().FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+                    if (user != null)
+                    {
+                        var name = !string.IsNullOrWhiteSpace(user.Username) ? user.Username : "Người dùng ẩn danh";
+                        result[id] = (name, null, null);
+                    }
                 }
             }
 
