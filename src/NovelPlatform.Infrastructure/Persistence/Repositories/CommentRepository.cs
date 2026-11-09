@@ -35,5 +35,11 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
         {
             return await _dbSet.AnyAsync(c => c.Id == parentCommentId && c.NovelId == novelId && c.ChapterId == ChapterId && c.ParentId == null, ct);
         }
+
+        public async Task<Comment?> GetParentCommentAsync(Guid parentCommentId, Guid novelId, Guid? chapterId, CancellationToken ct = default)
+        {
+            return await _dbSet.AsNoTracking()
+                               .FirstOrDefaultAsync(c => c.Id == parentCommentId && c.NovelId == novelId && c.ChapterId == chapterId, ct);
+        }
     }
 }
