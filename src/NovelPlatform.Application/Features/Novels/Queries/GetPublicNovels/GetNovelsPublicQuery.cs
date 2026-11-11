@@ -14,6 +14,7 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
         NovelType? type = null,
         NovelStatus? Status = null,
         string? SearchKeyword = null,
+        Guid? GenreId = null,
         NovelSortBy? SortBy = null
     ) : IRequest<Result<ResultPaging<NovelDto>>>;
 }
