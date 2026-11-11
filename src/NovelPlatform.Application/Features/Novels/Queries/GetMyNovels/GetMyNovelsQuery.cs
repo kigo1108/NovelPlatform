@@ -13,6 +13,7 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
         NovelStatus? Status = null,
         bool? isApproved = null,
         string? SearchKeyword = null,
+        Guid? GenreId = null,
         NovelSortBy? SortBy = null
     ) : IRequest<Result<ResultPaging<NovelDto>>>;
 }

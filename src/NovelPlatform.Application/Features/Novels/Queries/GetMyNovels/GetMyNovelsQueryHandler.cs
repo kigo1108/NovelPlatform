@@ -34,6 +34,7 @@ namespace NovelPlatform.Application.Features.Novels.Queries.GetNovels
                 request.Status, 
                 request.isApproved,
                 request.SearchKeyword, 
+                request.GenreId,
                 request.SortBy,
                 ct);
 
