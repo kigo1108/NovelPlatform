@@ -6,5 +6,5 @@ using System;
 
 namespace NovelPlatform.Application.Features.Chapters.Queries.GetChaptersByNovel
 {
-    public record GetChaptersByNovelQuery(Guid NovelId, string? Keyword = null, int Page = 1, int PageSize = 20, ChapterStatus? status = ChapterStatus.Published) : IRequest<Result<ResultPaging<ChapterDto>>>;
+    public record GetChaptersByNovelQuery(Guid NovelId, string? Keyword , int Page = 1, int PageSize = 20, ChapterStatus? status = ChapterStatus.Published, bool isAscending = true) : IRequest<Result<ResultPaging<ChapterDto>>>;
 }
