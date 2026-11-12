@@ -38,6 +38,7 @@ namespace NovelPlatform.Application.Features.Chapters.Queries.GetChaptersByNovel
                 request.Page,
                 request.PageSize,
                 request.status,
+                request.isAscending,
                 ct);
             var dtoList = items.Select(c => {
                 var dto = ChapterDto.MapToDto(c, string.Empty);

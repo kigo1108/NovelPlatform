@@ -122,9 +122,9 @@ namespace NovelPlatform.API.Controllers
 
         [HttpGet("novels/{novelId}/chapters")]
         [SwaggerOperation(Summary = "Lấy danh sách chương của truyện", Description = "Trả về danh sách các chương đã xuất bản (Published), hỗ trợ phân trang.")]
-        public async Task<IActionResult> GetChaptersByNovel(Guid novelId, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] ChapterStatus? status = null )
+        public async Task<IActionResult> GetChaptersByNovel(Guid novelId, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] ChapterStatus? status = ChapterStatus.Published, [FromQuery] bool isAscending = true)
         {
-            var query = new GetChaptersByNovelQuery(novelId, keyword, page, pageSize, status);
+            var query = new GetChaptersByNovelQuery(novelId, keyword, page, pageSize, status, isAscending);
             var result = await _mediator.Send(query);
             if (result.IsSuccess)
             {

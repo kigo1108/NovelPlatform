@@ -32,7 +32,7 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             return maxChapter ?? 0;
         }
 
-        public async Task<(List<Chapter> Items, int Total)> GetPageAsync(Guid? userId, Guid novelId, string? keyword, int page, int pageSize, ChapterStatus? status, CancellationToken ct = default)
+        public async Task<(List<Chapter> Items, int Total)> GetPageAsync(Guid? userId, Guid novelId, string? keyword, int page, int pageSize, ChapterStatus? status, bool isAscending, CancellationToken ct = default)
         {
             var q = _dbSet.AsNoTracking()
                 .Where(x => x.NovelId == novelId);
@@ -43,7 +43,8 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
             q = q.Where(x =>
             (userId.HasValue && x.Novel!.CreatedBy == userId.Value && (!status.HasValue || x.Status == status.Value)) || (x.Status == ChapterStatus.Published));
             var total = await q.CountAsync(ct).ConfigureAwait(false);
-            var items = await q.OrderBy(x => x.ChapterNumber).ApplyPaging(page, pageSize).ToListAsync(ct).ConfigureAwait(false);
+            var oderedQuery = isAscending ? q.OrderBy(x => x.ChapterNumber) : q.OrderByDescending(x => x.ChapterNumber);
+            var items = await oderedQuery.ApplyPaging(page, pageSize).ToListAsync(ct).ConfigureAwait(false);
             return (items, total);
         }
 
