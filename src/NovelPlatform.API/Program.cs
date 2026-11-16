@@ -56,7 +56,7 @@ var app = builder.Build();
 // Đăng ký Global Exception Middleware xử lý lỗi tập trung
 app.UseMiddleware<CustomExceptionMiddleware>();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.MapOpenApi();
     app.UseSwagger();
