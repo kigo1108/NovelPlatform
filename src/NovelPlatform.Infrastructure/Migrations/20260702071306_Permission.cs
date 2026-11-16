@@ -11,10 +11,7 @@ namespace NovelPlatform.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.RenameColumn(
-                name: "Role",
-                table: "Users",
-                newName: "Email");
+            migrationBuilder.Sql("ALTER TABLE `Users` CHANGE `Role` `Email` longtext NOT NULL;");
 
             migrationBuilder.AlterColumn<string>(
                 name: "Username",
@@ -195,10 +192,7 @@ namespace NovelPlatform.Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "Roles");
 
-            migrationBuilder.RenameColumn(
-                name: "Email",
-                table: "Users",
-                newName: "Role");
+            migrationBuilder.Sql("ALTER TABLE `Users` CHANGE `Email` `Role` longtext NOT NULL;");
 
             migrationBuilder.AlterColumn<string>(
                 name: "Username",

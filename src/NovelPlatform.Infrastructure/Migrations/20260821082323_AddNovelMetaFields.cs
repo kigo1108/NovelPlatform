@@ -50,7 +50,7 @@ namespace NovelPlatform.Infrastructure.Migrations
             migrationBuilder.Sql(@"
             UPDATE Novels n
             SET TotalBookmarks = (
-                SELECT COUNT(*) FROM NovelBookmarks b WHERE b.NovelId = n.Id
+                SELECT COUNT(*) FROM NovelBookmark b WHERE b.NovelId = n.Id
             )
         ");
         }
