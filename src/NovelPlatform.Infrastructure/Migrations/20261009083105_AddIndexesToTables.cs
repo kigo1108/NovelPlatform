@@ -11,17 +11,6 @@ namespace NovelPlatform.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            //migrationBuilder.DropForeignKey(
-            //    name: "FK_ReadingHistories_Novels_NovelId1",
-            //    table: "ReadingHistories");
-
-            //migrationBuilder.DropIndex(
-            //    name: "IX_ReadingHistories_NovelId1",
-            //    table: "ReadingHistories");
-
-            migrationBuilder.DropColumn(
-                name: "NovelId1",
-                table: "ReadingHistories");
 
             migrationBuilder.AlterColumn<string>(
                 name: "Slug",
