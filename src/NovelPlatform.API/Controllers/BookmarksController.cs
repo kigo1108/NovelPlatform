@@ -29,7 +29,7 @@ namespace NovelPlatform.API.Controllers
             var result = await _mediator.Send(command);
             if (result.IsSuccess)
             {
-                return Ok();
+                return Ok(result.Data);
             }
             return BadRequest(result.Error);
         }
