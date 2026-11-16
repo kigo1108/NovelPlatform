@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelBookmark
 {
-    public class ToggleNovelBookmarkCommandHandler : IRequestHandler<ToggleNovelBookmarkCommand, Result>
+    public class ToggleNovelBookmarkCommandHandler : IRequestHandler<ToggleNovelBookmarkCommand, Result<bool>>
     {
         private readonly INovelBookmarkRepo _bookmarkrepo;
         private readonly ICurrentUserContext _currentUserContext;
@@ -22,15 +22,15 @@ namespace NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelBookm
             _novelRepo = novelRepo;
         }
 
-        public async Task<Result> Handle(ToggleNovelBookmarkCommand request, CancellationToken cancellationToken)
+        public async Task<Result<bool>> Handle(ToggleNovelBookmarkCommand request, CancellationToken cancellationToken)
         {
             var userId = _currentUserContext.UserId;
-            if (userId == null) return Result.Fail(new Error(ErrorCode.UserNotLoggedIn, "Người dùng chưa đăng nhập"));
+            if (userId == null) return Result<bool>.Fail(new Error(ErrorCode.UserNotLoggedIn, "Người dùng chưa đăng nhập"));
             var novel = await _novelRepo.GetByIdAsync(request.NovelId, cancellationToken);
-
+            bool isBoolmarked;
             if (novel == null)
             {
-                return Result.Fail(new Error(ErrorCode.NotFound, "Bộ truyện không tồn tại."));
+                return Result<bool>.Fail(new Error(ErrorCode.NotFound, "Bộ truyện không tồn tại."));
             }
             var bookmark = await _bookmarkrepo.GetByUserAndNovelAsync(userId.Value,request.NovelId,cancellationToken);
             if (bookmark == null)
@@ -42,14 +42,16 @@ namespace NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelBookm
                 };
                 await _bookmarkrepo.AddAsync(newbookmark);
                 novel.IncrementBookmark();
+                isBoolmarked = true;
             }
             else
             {
                 novel.DecrementBookmark();
                 _bookmarkrepo.Delete(bookmark);
+                isBoolmarked = false;
             }
             await _bookmarkrepo.SaveChangesAsync();
-            return Result.Ok();
+            return Result<bool>.Ok(isBoolmarked);
         }
     }
 }

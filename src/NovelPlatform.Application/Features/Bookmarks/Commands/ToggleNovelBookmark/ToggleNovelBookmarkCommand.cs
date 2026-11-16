@@ -4,5 +4,5 @@ using System;
 
 namespace NovelPlatform.Application.Features.Bookmarks.Commands.ToggleNovelBookmark
 {
-    public record ToggleNovelBookmarkCommand(Guid NovelId) : IRequest<Result>;
+    public record ToggleNovelBookmarkCommand(Guid NovelId) : IRequest<Result<bool>>;
 }
