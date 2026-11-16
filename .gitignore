@@ -364,3 +364,11 @@ FodyWeavers.xsd
 mino/
 dump.rdb
 /docs/frontend-roadmap.md
+
+
+# Production configuration & secrets
+appsettings.Production.json
+appsettings.*.local.json
+
+# Runtime Logs
+Logs/
