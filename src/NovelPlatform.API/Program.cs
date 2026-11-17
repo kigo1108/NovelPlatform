@@ -55,7 +55,7 @@ var app = builder.Build();
 
 // Đăng ký Global Exception Middleware xử lý lỗi tập trung
 app.UseMiddleware<CustomExceptionMiddleware>();
-
+app.UseCors("AllowFrontend");
 if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.MapOpenApi();
@@ -67,8 +67,6 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
-
-app.UseCors("AllowFrontend");
 
 // Phục vụ file tĩnh từ wwwroot (cho phép truy cập trực tiếp /uploads/...)
 app.UseStaticFiles();
