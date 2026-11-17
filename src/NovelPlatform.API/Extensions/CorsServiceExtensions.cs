@@ -13,7 +13,7 @@ namespace NovelPlatform.API.Extensions
             {
                 options.AddPolicy("AllowFrontend", policy =>
                 {
-                    policy.WithOrigins(allowedOrigins) 
+                    policy.SetIsOriginAllowed(allowedOrigins => true) 
                           .AllowAnyHeader()
                           .AllowAnyMethod()
                           .AllowCredentials();
