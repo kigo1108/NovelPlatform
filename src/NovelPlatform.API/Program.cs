@@ -63,10 +63,6 @@ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
     app.UseSwaggerUI();
 }
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
 
 // Phục vụ file tĩnh từ wwwroot (cho phép truy cập trực tiếp /uploads/...)
 app.UseStaticFiles();
