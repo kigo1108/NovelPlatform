@@ -46,7 +46,8 @@ public class LoginCommandHandlerTests
         {
             Id = Guid.NewGuid(),
             Username = "valid_user",
-            PasswordHash = "hashed_password"
+            PasswordHash = "hashed_password",
+            IsEmailVerified = false
         };
         _userRepoMock.Setup(x => x.GetByUserNameAsync(mockUser.Username, It.IsAny<CancellationToken>()))
                      .ReturnsAsync(mockUser);
@@ -66,7 +67,8 @@ public class LoginCommandHandlerTests
         {
             Id = Guid.NewGuid(),
             Username = "valid_user",
-            PasswordHash = "hashed_password"
+            PasswordHash = "hashed_password",
+            IsEmailVerified = true
         };
         _userRepoMock.Setup(x => x.GetByUserNameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
                      .ReturnsAsync(mockUser);
