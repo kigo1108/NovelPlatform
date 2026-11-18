@@ -46,6 +46,15 @@ namespace NovelPlatform.Domain.Exceptions
         [Description("Người dùng chưa đăng nhập")]
         UserNotLoggedIn = 1005,
 
+        [Description("Tài khoản chưa được xác thực email")]
+        EmailNotVerified = 1006,
+
+        [Description("Mã xác thực không hợp lệ hoặc đã hết hạn")]
+        InvalidOrExpiredToken = 1007,
+
+        [Description("Email này đã được xác thực trước đó")]
+        EmailAlreadyVerified = 1008,
+
         // Profile
         [Description("Hồ sơ người dùng không tồn tại")]
         ProfileNotFound = 2001,

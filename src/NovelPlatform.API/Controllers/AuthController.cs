@@ -55,5 +55,45 @@ namespace NovelPlatform.API.Controllers
             if (!result.IsSuccess) return BadRequest(result);
             return Ok(result);
         }
+
+        [HttpPost("verify-email")]
+        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Xác thực email", Description = "Kích hoạt tài khoản bằng mã xác thực gửi qua Gmail")]
+        public async Task<ActionResult<Result<bool>>> VerifyEmail([FromBody] NovelPlatform.Application.Features.Auth.Commands.VerifyEmail.VerifyEmailCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
+
+        [HttpPost("resend-verification")]
+        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Gửi lại email xác thực", Description = "Gửi lại mã xác thực kích hoạt tài khoản về Gmail")]
+        public async Task<ActionResult<Result<bool>>> ResendVerification([FromBody] NovelPlatform.Application.Features.Auth.Commands.ResendVerificationEmail.ResendVerificationEmailCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
+
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Yêu cầu quên mật khẩu", Description = "Gửi mã đặt lại mật khẩu về hòm thư Gmail")]
+        public async Task<ActionResult<Result<bool>>> ForgotPassword([FromBody] NovelPlatform.Application.Features.Auth.Commands.ForgotPassword.ForgotPasswordCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
+
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Đặt lại mật khẩu mới", Description = "Đặt lại mật khẩu mới bằng mã xác thực đã nhận qua Gmail")]
+        public async Task<ActionResult<Result<bool>>> ResetPassword([FromBody] NovelPlatform.Application.Features.Auth.Commands.ResetPassword.ResetPasswordCommand command)
+        {
+            var result = await _mediator.Send(command);
+            if (!result.IsSuccess) return BadRequest(result);
+            return Ok(result);
+        }
     }
 }

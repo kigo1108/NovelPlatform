@@ -74,5 +74,20 @@ namespace NovelPlatform.Infrastructure.Persistence.Repositories
                 .Distinct()
                 .ToListAsync(ct);
         }
+
+        public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
+        {
+            return await _dbSet.FirstOrDefaultAsync(u => u.Email == email, ct);
+        }
+
+        public async Task<User?> GetByEmailVerificationTokenAsync(string email,string token, CancellationToken ct = default)
+        {
+            return await _dbSet.FirstOrDefaultAsync(u => u.EmailVerificationToken == token && u.Email == email, ct);
+        }
+
+        public async Task<User?> GetByPasswordResetTokenAsync(string email,string token, CancellationToken ct = default)
+        {
+            return await _dbSet.FirstOrDefaultAsync(u => u.PasswordResetToken == token && u.Email== email, ct);
+        }
     }
 }

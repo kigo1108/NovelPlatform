@@ -29,6 +29,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, Result<AuthResp
         {
             return Result<AuthResponse>.Fail(new Error(ErrorCode.UsernameOrPasswordIncorrect, "Tên đăng nhập hoặc mật khẩu không đúng"));
         }
+        if (!user.IsEmailVerified) return Result<AuthResponse>.Fail(new Error(ErrorCode.EmailNotVerified, "Tài khoản chưa được xác thực email. Vui lòng kiểm tra hòm thư của bạn"));
         var permissions = await _userRepo.GetPermissionsAsync(user.Id, ct);
         var roles = await _userRepo.GetRolesAsync(user.Id, ct);
         var jwt = _jwtProvider.Generate(user, permissions, roles);

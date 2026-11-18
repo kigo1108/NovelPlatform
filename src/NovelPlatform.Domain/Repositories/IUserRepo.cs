@@ -16,4 +16,7 @@ public interface IUserRepo : IBaseRepository<User>
     Task<List<string>> GetRolesAsync(Guid userId, CancellationToken ct = default);
     Task<User?> GetUserWithProfileAsync(Guid userId, CancellationToken ct = default);
     Task<List<Guid>> GetUserIdsByPermissionAsync(string permissionkey, CancellationToken ct = default);
+    Task<User?> GetByEmailAsync(string email, CancellationToken ct = default);
+    Task<User?> GetByEmailVerificationTokenAsync(string email,string token, CancellationToken ct = default);
+    Task<User?> GetByPasswordResetTokenAsync(string email, string token, CancellationToken ct = default);
 }

@@ -11,6 +11,15 @@ namespace NovelPlatform.Domain.Entities
         public string? RefreshToken { get; set; }
         public System.DateTime? RefreshTokenExpiryTime { get; set; }
 
+        // Email Verification
+        public bool IsEmailVerified { get; set; } = false;
+        public string? EmailVerificationToken { get; set; }
+        public System.DateTime? EmailVerificationTokenExpiryTime { get; set; }
+
+        // Password Reset
+        public string? PasswordResetToken { get; set; }
+        public System.DateTime? PasswordResetTokenExpiryTime { get; set; }
+
         // Navigation properties
         public UserProfile? Profile { get; set; }
         public ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
