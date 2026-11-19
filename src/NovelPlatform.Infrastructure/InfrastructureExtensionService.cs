@@ -85,8 +85,8 @@ namespace NovelPlatform.Infrastructure
             services.AddScoped<IVNPayService, VNPayService>();
             services.AddScoped<IRedisViewSyncService, RedisViewSyncService>();
             services.AddScoped<IJobSchedulerService, JobSchedulerService>();
-            services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
-            services.AddScoped<IEmailService, EmailService>();
+            services.Configure<BrevoSettings>(configuration.GetSection("BrevoSettings"));
+            services.AddHttpClient<IEmailService, BrevoEmailService>();
             services.AddScoped<NovelPlatform.Infrastructure.BackgroundJobs.ViewSyncJob>();
 
 
