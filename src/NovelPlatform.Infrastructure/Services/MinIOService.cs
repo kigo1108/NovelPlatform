@@ -26,6 +26,7 @@ namespace NovelPlatform.Infrastructure.Services
             _minioClient = new MinioClient()
                 .WithEndpoint(endpoint)
                 .WithCredentials(accessKey, secretKey)
+                .WithSSL(endpoint.Contains("cloudflarestorage.com"))
                 .Build();
         }
 
