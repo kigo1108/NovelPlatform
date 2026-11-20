@@ -1,13 +1,14 @@
+using MediatR;
+using NovelPlatform.Application.Features.Files.DTOs;
+using NovelPlatform.Application.Interfaces;
+using NovelPlatform.Domain.Common;
+using NovelPlatform.Domain.Exceptions;
+using NovelPlatform.Domain.Repositories;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
-using NovelPlatform.Domain.Common;
-using NovelPlatform.Domain.Exceptions;
-using NovelPlatform.Domain.Repositories;
-using NovelPlatform.Application.Features.Files.DTOs;
 
 namespace NovelPlatform.Application.Features.Files.Queries.DownloadFile
 {
@@ -28,10 +29,12 @@ namespace NovelPlatform.Application.Features.Files.Queries.DownloadFile
         };
 
         private readonly IFileStorageRepo _fileRepo;
+        private readonly IStorageService _storageService;
 
-        public DownloadFileQueryHandler(IFileStorageRepo fileRepo)
+        public DownloadFileQueryHandler(IFileStorageRepo fileRepo, IStorageService storageService)
         {
             _fileRepo = fileRepo;
+            _storageService = storageService;
         }
 
         public async Task<Result<FileDownloadResult>> Handle(DownloadFileQuery request, CancellationToken ct)
@@ -43,14 +46,17 @@ namespace NovelPlatform.Application.Features.Files.Queries.DownloadFile
             if (string.IsNullOrEmpty(file.FilePath))
                 return Result<FileDownloadResult>.Fail(new Error(ErrorCode.NotFound, "Đường dẫn file không hợp lệ"));
 
-            var physicalPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", file.FilePath.TrimStart('/'));
-            if (!File.Exists(physicalPath))
-                return Result<FileDownloadResult>.Fail(new Error(ErrorCode.NotFound, "File vật lý không tồn tại trên hệ thống"));
-
-            var data = await File.ReadAllBytesAsync(physicalPath, ct);
-
+            var objectName = file.FilePath.TrimStart('/');
+            byte[] data;
+            try
+            {
+                data = await _storageService.GetFileBytesAsync(objectName, ct);
+            }
+            catch (Exception ex)
+            {
+                return Result<FileDownloadResult>.Fail(new Error(ErrorCode.NotFound, $"Không thể tải file từ bộ nhớ đám mây: {ex.Message}"));
+            }
             var mimeType = _mimeMap.TryGetValue(file.Extension, out var type) ? type : "application/octet-stream";
-
             return Result<FileDownloadResult>.Ok(new FileDownloadResult(data, mimeType, file.OriginalFileName));
         }
     }

@@ -2,6 +2,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
@@ -11,10 +12,12 @@ namespace NovelPlatform.Application.Features.Files.Commands.DeleteFile
     public class DeleteFileCommandHandler : IRequestHandler<DeleteFileCommand, Result<Unit>>
     {
         private readonly IFileStorageRepo _fileRepo;
+        private readonly IStorageService _storageService;
 
-        public DeleteFileCommandHandler(IFileStorageRepo fileRepo)
+        public DeleteFileCommandHandler(IFileStorageRepo fileRepo, IStorageService storageService)
         {
             _fileRepo = fileRepo;
+            _storageService = storageService;
         }
 
         public async Task<Result<Unit>> Handle(DeleteFileCommand request, CancellationToken ct)
@@ -28,7 +31,16 @@ namespace NovelPlatform.Application.Features.Files.Commands.DeleteFile
 
             if (!string.IsNullOrEmpty(file.FilePath))
             {
-                var physicalPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", file.FilePath.TrimStart('/'));
+                var objectName = file.FilePath.TrimStart('/');
+                try
+                {
+                    await _storageService.DeleteFileAsync(objectName, ct);
+                }
+                catch
+                {
+
+                }
+                var physicalPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", objectName);
                 if (File.Exists(physicalPath))
                 {
                     File.Delete(physicalPath);

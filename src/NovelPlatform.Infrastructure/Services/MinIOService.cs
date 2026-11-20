@@ -73,5 +73,37 @@ namespace NovelPlatform.Infrastructure.Services
             using var reader = new StreamReader(memoryStream, Encoding.UTF8);
             return await reader.ReadToEndAsync();
         }
+
+        public async Task<string> UploadFileAsync(string objectName, Stream stream, string contentType, CancellationToken ct = default)
+        {
+            var putArgs = new PutObjectArgs()
+                .WithBucket(_bucketName)
+                .WithObject(objectName)
+                .WithStreamData(stream)
+                .WithObjectSize(stream.Length)
+                .WithContentType(contentType);
+
+            await _minioClient.PutObjectAsync(putArgs, ct);
+            return objectName;
+        }
+
+        public async Task<byte[]> GetFileBytesAsync(string objectName, CancellationToken ct = default)
+        {
+            using var ms = new MemoryStream();
+            var getAgrs = new GetObjectArgs()
+                .WithBucket(_bucketName)
+                .WithObject(objectName)
+                .WithCallbackStream(Stream => Stream.CopyTo(ms));
+            await _minioClient.GetObjectAsync(getAgrs, ct);
+            return ms.ToArray();
+        }
+
+        public async Task DeleteFileAsync(string objectName, CancellationToken ct = default)
+        {
+            var removeArgs = new RemoveObjectArgs()
+                .WithBucket(_bucketName)
+                .WithObject(objectName);
+            await _minioClient.RemoveObjectAsync(removeArgs, ct);
+        }
     }
 }
