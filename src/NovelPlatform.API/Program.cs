@@ -81,11 +81,11 @@ app.MapHub<NotificationHub>("/hubs/notifications");
 
 
 // Hẹn giờ chạy Job (Cron Job: Chạy mỗi 15 phút)
-RecurringJob.AddOrUpdate<ViewSyncJob>(
-    "sync-novel-views-job",
-    job => job.ExecuteAsync(),
-    "*/15 * * * *" 
-);
+using (var scope = app.Services.CreateScope())
+{
+    var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+    recurringJobManager.AddOrUpdate<ViewSyncJob>("sync-novel-views-job", job => job.ExecuteAsync(), "*/15 * * * *");
+}
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
