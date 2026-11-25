@@ -7,13 +7,21 @@ namespace NovelPlatform.API.Extensions
     {
         public static IServiceCollection AddCustomCors(this IServiceCollection services, IConfiguration configuration)
         {
-            // TODO: Đọc mảng AllowedOrigins từ appsettings.json (section "Cors:AllowedOrigins")
-            var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+            var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                ?.Where(origin => !string.IsNullOrWhiteSpace(origin))
+                .Select(origin => origin.TrimEnd('/'))
+                .ToArray() ?? [];
+
+            if (allowedOrigins.Length == 0)
+            {
+                throw new InvalidOperationException("Chưa cấu hình Cors:AllowedOrigins");
+            }
+
             services.AddCors(options =>
             {
                 options.AddPolicy("AllowFrontend", policy =>
                 {
-                    policy.SetIsOriginAllowed(allowedOrigins => true) 
+                    policy.WithOrigins(allowedOrigins)
                           .AllowAnyHeader()
                           .AllowAnyMethod()
                           .AllowCredentials();

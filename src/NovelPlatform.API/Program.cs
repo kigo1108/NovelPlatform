@@ -56,11 +56,13 @@ var app = builder.Build();
 // Đăng ký Global Exception Middleware xử lý lỗi tập trung
 app.UseMiddleware<CustomExceptionMiddleware>();
 app.UseCors("AllowFrontend");
-if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
+    // Khởi chạy giao diện UI của Hangfire
+    app.UseHangfireDashboard("/hangfire");
 }
 
 
@@ -76,8 +78,7 @@ app.MapControllers();
 // Đăng ký SignalR Hub
 app.MapHub<NotificationHub>("/hubs/notifications");
 
-// Khởi chạy giao diện UI của Hangfire
-app.UseHangfireDashboard("/hangfire");
+
 
 // Hẹn giờ chạy Job (Cron Job: Chạy mỗi 15 phút)
 RecurringJob.AddOrUpdate<ViewSyncJob>(

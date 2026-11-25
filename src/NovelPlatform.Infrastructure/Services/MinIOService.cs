@@ -17,10 +17,15 @@ namespace NovelPlatform.Infrastructure.Services
         public MinIOService(IConfiguration configuration)
         {
             // 1. Đọc cấu hình từ appsettings.json
-            var endpoint = configuration["MinIO:Endpoint"] ?? "localhost:9000";
-            var accessKey = configuration["MinIO:AccessKey"] ?? "minioadmin";
-            var secretKey = configuration["MinIO:SecretKey"] ?? "minioadmin";
+            var endpoint = configuration["MinIO:Endpoint"];
+            var accessKey = configuration["MinIO:AccessKey"];
+            var secretKey = configuration["MinIO:SecretKey"];
             _bucketName = configuration["MinIO:BucketName"] ?? "novelplatform";
+
+            if (string.IsNullOrWhiteSpace(endpoint) || string.IsNullOrWhiteSpace(accessKey) || string.IsNullOrWhiteSpace(secretKey))
+            {
+                throw new InvalidOperationException();
+            }
 
             // 2. Khởi tạo SDK MinioClient
             _minioClient = new MinioClient()

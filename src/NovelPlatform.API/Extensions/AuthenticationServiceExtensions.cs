@@ -10,8 +10,11 @@ namespace NovelPlatform.API.Extensions
     {
         public static IServiceCollection AddCustomAuthentication(this IServiceCollection services, IConfiguration configuration)
         {
-            var jwtSecret = configuration["Jwt:Secret"] ?? "***REMOVED***";
-            
+            var jwtSecret = configuration["Jwt:Secret"];
+            if (string.IsNullOrWhiteSpace(jwtSecret)) throw new InvalidOperationException("Không tìm thấy cấu hình jwt");
+            var jwtIssuer = configuration["Jwt:Issuer"];
+            var jwtAudience = configuration["Jwt:Audience"];
+
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
@@ -19,8 +22,10 @@ namespace NovelPlatform.API.Extensions
                     {
                         ValidateIssuerSigningKey = true,
                         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
-                        ValidateIssuer = false, // True nếu bạn có Issuer thật
-                        ValidateAudience = false,
+                        ValidateIssuer = true, 
+                        ValidateAudience = true,
+                        ValidIssuer = jwtIssuer,
+                        ValidAudience = jwtAudience,
                         ClockSkew = System.TimeSpan.Zero,
                         RoleClaimType = System.Security.Claims.ClaimTypes.Role
                     };
