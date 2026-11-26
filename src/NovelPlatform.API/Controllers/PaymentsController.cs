@@ -74,7 +74,7 @@ namespace NovelPlatform.API.Controllers
         [SwaggerOperation(Summary = "VNPay Return URL", Description = "URL này dùng để chuyển hướng trình duyệt của User về sau khi thanh toán.")]
         public IActionResult VNPayReturn()
         {
-            var clientUrl = _configuration["BrevoSettings__ClientAppUrl"]?.TrimEnd('/') ?? "http://localhost:5173";
+            var clientUrl = _configuration["BrevoSettings:ClientAppUrl"]?.TrimEnd('/') ?? "http://localhost:5173";
             var responseCode = Request.Query["vnp_ResponseCode"].ToString();
             if (responseCode == "00")
             {
