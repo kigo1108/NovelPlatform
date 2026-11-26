@@ -26,6 +26,10 @@ namespace NovelPlatform.API.Controllers
         {
             public decimal Amount { get; set; }
         }
+        private Dictionary<string, string> ExtractVNPayQueryParams()
+        {
+            return Request.Query.ToDictionary(k => k.Key, v => v.Value.ToString());
+        }
 
         [HttpPost("vnpay/topup")]
         [SwaggerOperation(Summary = "Tạo link nạp tiền VNPay", Description = "Yêu cầu đăng nhập. Trả về một URL VNPay để redirect người dùng sang trang thanh toán.")]
@@ -49,12 +53,7 @@ namespace NovelPlatform.API.Controllers
         [SwaggerOperation(Summary = "VNPay IPN Webhook", Description = "API này dành cho Server VNPay gọi ngầm để cộng tiền (KHÔNG CẦN TOKEN).")]
         public async Task<IActionResult> VNPayIpn()
         {
-            // Lấy toàn bộ tham số trên URL mà VNPay ném về và biến thành Dictionary
-            var vnpayData = new Dictionary<string, string>();
-            foreach (var key in Request.Query.Keys)
-            {
-                vnpayData[key] = Request.Query[key].ToString();
-            }
+            var vnpayData = ExtractVNPayQueryParams();
 
             var command = new VNPayIpnCommand(vnpayData);
             var result = await _mediator.Send(command);
@@ -72,11 +71,16 @@ namespace NovelPlatform.API.Controllers
         
         [HttpGet("vnpay/return")]
         [SwaggerOperation(Summary = "VNPay Return URL", Description = "URL này dùng để chuyển hướng trình duyệt của User về sau khi thanh toán.")]
-        public IActionResult VNPayReturn()
+        public async Task<IActionResult> VNPayReturn()
         {
+
             var clientUrl = _configuration["BrevoSettings:ClientAppUrl"]?.TrimEnd('/') ?? "http://localhost:5173";
+
+            var vnpayData = ExtractVNPayQueryParams();
+            var result = await _mediator.Send(new VNPayIpnCommand(vnpayData));
             var responseCode = Request.Query["vnp_ResponseCode"].ToString();
-            if (responseCode == "00")
+
+            if (result.IsSuccess && responseCode == "00")
             {
                 var amount = decimal.TryParse(Request.Query["vnp_Amount"], out var raw) ? raw / 100m : 0m;
                 return Redirect($"{clientUrl}/wallet?payment=success&amount={amount}");
