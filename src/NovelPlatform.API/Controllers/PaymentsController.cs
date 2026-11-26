@@ -14,10 +14,12 @@ namespace NovelPlatform.API.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly IConfiguration _configuration;
 
-        public PaymentsController(IMediator mediator)
+        public PaymentsController(IMediator mediator, IConfiguration configuration)
         {
             _mediator = mediator;
+            _configuration = configuration;
         }
 
         public class TopUpRequest
@@ -72,13 +74,14 @@ namespace NovelPlatform.API.Controllers
         [SwaggerOperation(Summary = "VNPay Return URL", Description = "URL này dùng để chuyển hướng trình duyệt của User về sau khi thanh toán.")]
         public IActionResult VNPayReturn()
         {
+            var clientUrl = _configuration["BrevoSettings__ClientAppUrl"]?.TrimEnd('/') ?? "http://localhost:5173";
             var responseCode = Request.Query["vnp_ResponseCode"].ToString();
             if (responseCode == "00")
             {
                 var amount = decimal.TryParse(Request.Query["vnp_Amount"], out var raw) ? raw / 100m : 0m;
-                return Redirect($"http://localhost:5173/wallet?payment=success&amount={amount}");
+                return Redirect($"{clientUrl}/wallet?payment=success&amount={amount}");
             }
-            return Redirect("http://localhost:5173/wallet?payment=failed");
+            return Redirect($"{clientUrl}/wallet?payment=failed");
         }
     }
 }
