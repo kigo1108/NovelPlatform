@@ -12,7 +12,9 @@ using NovelPlatform.Infrastructure.Services;
 using NovelPlatform.Infrastructure.Persistence.Interceptors;
 using NovelPlatform.Domain.Repositories;
 using Hangfire;
-using Hangfire.Redis.StackExchange;
+using Hangfire.MySql;
+using MySqlConnector;
+using System.Transactions;
 
 namespace NovelPlatform.Infrastructure
 {
@@ -90,17 +92,38 @@ namespace NovelPlatform.Infrastructure
             services.AddScoped<NovelPlatform.Infrastructure.BackgroundJobs.ViewSyncJob>();
 
 
-            // Đăng kí Hangfire Job và Storage
-            services.AddHangfire(config => config
-            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-            .UseSimpleAssemblyNameTypeSerializer()
-            .UseRecommendedSerializerSettings()
-            .UseRedisStorage(redisConnectionString, new RedisStorageOptions
+            // Đăng kí Hangfire Job và Storage (MariaDB)
+            if (!string.IsNullOrEmpty(connectionString))
             {
-                Prefix = "HangFire;"
-            }));
-            // Thêm Server chạy job
-            services.AddHangfireServer();
+                var hangfireConnectionBuilder = new MySqlConnectionStringBuilder(connectionString)
+                {
+                    AllowUserVariables = true
+                };
+
+                var hangfireStorageOptions = new MySqlStorageOptions
+                {
+                    TransactionIsolationLevel = IsolationLevel.ReadCommitted,
+                    QueuePollInterval = TimeSpan.FromSeconds(15),
+                    PrepareSchemaIfNecessary = true,
+                    JobExpirationCheckInterval = TimeSpan.FromHours(1),
+                    CountersAggregateInterval = TimeSpan.FromMinutes(5),
+                    DashboardJobListLimit = 50000,
+                    TransactionTimeout = TimeSpan.FromMinutes(1),
+                    TablesPrefix = "Hangfire_"
+                };
+
+                services.AddHangfire(config => config
+                    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                    .UseSimpleAssemblyNameTypeSerializer()
+                    .UseRecommendedSerializerSettings()
+                    .UseStorage(new MySqlStorage(hangfireConnectionBuilder.ConnectionString, hangfireStorageOptions)));
+
+                // Thêm Server chạy job (giới hạn WorkerCount để tránh lock bảng MariaDB)
+                services.AddHangfireServer(options =>
+                {
+                    options.WorkerCount = Math.Min(Environment.ProcessorCount * 2, 5);
+                });
+            }
             return services;
         }
     }
