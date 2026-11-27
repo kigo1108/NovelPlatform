@@ -97,7 +97,8 @@ namespace NovelPlatform.Infrastructure
             {
                 var hangfireConnectionBuilder = new MySqlConnectionStringBuilder(connectionString)
                 {
-                    AllowUserVariables = true
+                    AllowUserVariables = true,
+                    UseXaTransactions = false
                 };
 
                 var hangfireStorageOptions = new MySqlStorageOptions
