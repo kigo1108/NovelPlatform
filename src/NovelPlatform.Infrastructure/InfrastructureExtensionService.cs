@@ -53,9 +53,15 @@ namespace NovelPlatform.Infrastructure
                     options.InstanceName = "NovelPlatform_";
                 });
 
-                // Đăng ký ConnectionMultiplexer sử dụng Singleton
-                services.AddSingleton<IConnectionMultiplexer>(sp => 
-                    ConnectionMultiplexer.Connect(redisConnectionString));
+                // Đăng ký ConnectionMultiplexer sử dụng Singleton (giảm polling INFO/KeepAlive cho Upstash Free)
+                services.AddSingleton<IConnectionMultiplexer>(sp =>
+                {
+                    var redisOptions = ConfigurationOptions.Parse(redisConnectionString);
+                    redisOptions.ConfigCheckSeconds = 0;
+                    redisOptions.KeepAlive = 180;
+                    redisOptions.AbortOnConnectFail = false;
+                    return ConnectionMultiplexer.Connect(redisOptions);
+                });
 
                 // Đăng ký IDatabase của StackExchange.Redis để dùng cho Distributed Counter & Redlock
                 services.AddScoped(sp => 

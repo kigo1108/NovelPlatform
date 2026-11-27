@@ -34,20 +34,8 @@ builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddApiServices();
 
-// 3. Cấu hình SignalR và Redis Backplane để Scale-out nhiều instances
-var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
-if (!string.IsNullOrEmpty(redisConnectionString))
-{
-    builder.Services.AddSignalR()
-        .AddStackExchangeRedis(redisConnectionString, options =>
-        {
-            options.Configuration.ChannelPrefix = StackExchange.Redis.RedisChannel.Literal("NovelPlatform_SignalR");
-        });
-}
-else
-{
-    builder.Services.AddSignalR();
-}
+// 3. Cấu hình SignalR (chạy In-Memory cho 1 instance, tránh tốn kết nối Redis Backplane)
+builder.Services.AddSignalR();
 
 var app = builder.Build();
 
