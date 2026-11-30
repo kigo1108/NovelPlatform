@@ -1,3 +1,4 @@
+﻿- [x] Refactor: Chuyển đổi cơ chế gửi thông báo khi tạo truyện mới (`CreateNovel`) sang Hangfire Background Job (`SendNovelCreatedNotificationJob` + MediatR Command).
 - [x] Refactor: FullAuditEntity - Đổi `CreatedBy`/`UpdatedBy` từ `string` sang `Guid?`.
 - [x] Refactor: ICurrentUserContext - Đổi `UserId` từ `string?` sang `Guid?`, loại bỏ `Guid.Parse()` rải rác.
 - [x] Refactor: NovelDto - Bổ sung `Type`, `IsApproved`, `UploaderId`, `UploaderName`.
@@ -16,6 +17,11 @@
 ### Auth Service
 - `✅` `POST /api/v1/auth/register` (T2.3)
 - `✅` `POST /api/v1/auth/login` (T2.3)
+- `✅` `POST /api/v1/auth/refresh-token`
+- `✅` `POST /api/v1/auth/verify-email` - Xác thực kích hoạt tài khoản qua Gmail
+- `✅` `POST /api/v1/auth/resend-verification` - Gửi lại email xác thực
+- `✅` `POST /api/v1/auth/forgot-password` - Yêu cầu gửi mã đặt lại mật khẩu qua Gmail
+- `✅` `POST /api/v1/auth/reset-password` - Đặt lại mật khẩu mới
 
 ### User Service
 - `✅` `GET /api/v1/users/{id}/profile` (T2.4)
@@ -77,6 +83,7 @@
 - [x] Task T2.7.2 - [Author] FluentValidation: CreateAuthor, UpdateAuthor, DeleteAuthor, ApproveAuthor (chặn Status = Pending).
 - [x] Task T2.8 - [Controller] Tạo AuthorsController đầy đủ CRUD + Approve.
 - [x] Refactor: Soft Delete - Bỏ Interceptor, chuyển sang explicit `IsDeleted = true` trong Handler.
+- [x] Refactor: Chuyển đổi cơ chế gửi thông báo khi tạo truyện mới (`CreateNovel`) sang Hangfire Background Job (`SendNovelCreatedNotificationJob` + MediatR Command).
 - [x] Refactor: FullAuditEntity - Đổi `CreatedBy`/`UpdatedBy` từ `string` sang `Guid?`.
 - [x] Refactor: ICurrentUserContext - Đổi `UserId` từ `string?` sang `Guid?`, loại bỏ `Guid.Parse()` rải rác.
 - [x] Refactor: NovelDto - Bổ sung `Type`, `IsApproved`, `UploaderId`, `UploaderName`.
@@ -101,6 +108,11 @@
 ### Auth Service
 - `✅` `POST /api/v1/auth/register` (T2.3)
 - `✅` `POST /api/v1/auth/login` (T2.3)
+- `✅` `POST /api/v1/auth/refresh-token`
+- `✅` `POST /api/v1/auth/verify-email` - Xác thực kích hoạt tài khoản qua Gmail
+- `✅` `POST /api/v1/auth/resend-verification` - Gửi lại email xác thực
+- `✅` `POST /api/v1/auth/forgot-password` - Yêu cầu gửi mã đặt lại mật khẩu qua Gmail
+- `✅` `POST /api/v1/auth/reset-password` - Đặt lại mật khẩu mới
 
 ### User Service
 - `✅` `GET /api/v1/users/{id}/profile` (T2.4)
@@ -163,11 +175,15 @@
 - `✅` `POST /api/v1/novels/{id}/chapters` (T2.8) - Tạo chương mới (Nhập chữ)
 - `✅` `POST /api/v1/novels/{id}/chapters/upload` (T2.8) - Tạo chương mới (Upload file txt)
 - `✅` `POST /api/v1/novels/{id}/chapters/upload-epub-bulk` (T2.8.1) - Đăng chương hàng loạt bằng EPUB
+- `✅` `POST /api/v1/novels/{id}/chapters/upload-txt-bulk` - Đăng chương hàng loạt từ 1 file TXT lớn
 - `✅` `GET /api/v1/novels/{id}/chapters` - Lấy danh sách chương (Phân trang)
 - `✅` `GET /api/v1/novels/{id}/chapters/{chapterId}` - Lấy thông tin chi tiết chương
 - `✅` `GET /api/v1/chapters/{chapterId}/content` - Đọc nội dung chương (Redis Cache + Đếm View)
 - `✅` `POST /api/v1/chapters/{chapterId}/unlock` - Mở khoá (mua) chương truyện bằng xu trong ví
 - `✅` `PATCH /api/v1/chapters/{chapterId}/publish` - Xuất bản chương (Hỗ trợ Hangfire hẹn giờ)
+- `✅` `PATCH /api/v1/novels/{novelId}/chapters/bulk-publish` - Xuất bản chương hàng loạt (Hỗ trợ hẹn giờ)
+- `✅` `DELETE /api/v1/novels/{novelId}/chapters/bulk-delete` - Xoá chương hàng loạt (Cập nhật TotalChapters & LatestChapter)
+- `⚠️` `PATCH /api/v1/novels/{novelId}/chapters/bulk-unpublish` - Thu hồi xuất bản chương hàng loạt (Đang hoàn thiện handler)
 
 ### Bookmark Service
 - `✅` `POST /api/v1/bookmarks` - Bật/tắt Bookmark (Theo dõi truyện)
@@ -194,6 +210,10 @@
 - `✅` `GET /api/v1/novels/{novelId}/reviews` - Lấy danh sách đánh giá (phân trang)
 - `✅` `PUT /api/v1/novels/{novelId}/reviews/{reviewId}` - Cập nhật đánh giá
 - `✅` `DELETE /api/v1/novels/{novelId}/reviews/{reviewId}` - Xoá đánh giá
+- `✅` `POST /api/v1/novels/{novelId}/comments` - Đăng bình luận mới (hỗ trợ reply chuẩn hóa 2 cấp)
+- `✅` `GET /api/v1/novels/{novelId}/comments` - Lấy danh sách bình luận (phân trang + replies)
+- `✅` `PUT /api/v1/novels/{novelId}/comments/{commentId}` - Cập nhật bình luận
+- `✅` `DELETE /api/v1/novels/{novelId}/comments/{commentId}` - Xoá bình luận
 
 ## Đang làm (Dừng ở đây)
 - **Task hiện tại**: Đã hoàn thành đợt 1, 2, 3 và đang thực hiện Đợt 4 (Nâng cao).
@@ -211,6 +231,11 @@
 ### Auth Service
 - `✅` `POST /api/v1/auth/register` (T2.3)
 - `✅` `POST /api/v1/auth/login` (T2.3)
+- `✅` `POST /api/v1/auth/refresh-token`
+- `✅` `POST /api/v1/auth/verify-email` - Xác thực kích hoạt tài khoản qua Gmail
+- `✅` `POST /api/v1/auth/resend-verification` - Gửi lại email xác thực
+- `✅` `POST /api/v1/auth/forgot-password` - Yêu cầu gửi mã đặt lại mật khẩu qua Gmail
+- `✅` `POST /api/v1/auth/reset-password` - Đặt lại mật khẩu mới
 
 ### User Service
 - `✅` `GET /api/v1/users/{id}/profile` (T2.4)
@@ -272,6 +297,7 @@
 - [x] Task T2.7.2 - [Author] FluentValidation: CreateAuthor, UpdateAuthor, DeleteAuthor, ApproveAuthor (chặn Status = Pending).
 - [x] Task T2.8 - [Controller] Tạo AuthorsController đầy đủ CRUD + Approve.
 - [x] Refactor: Soft Delete - Bỏ Interceptor, chuyển sang explicit `IsDeleted = true` trong Handler.
+- [x] Refactor: Chuyển đổi cơ chế gửi thông báo khi tạo truyện mới (`CreateNovel`) sang Hangfire Background Job (`SendNovelCreatedNotificationJob` + MediatR Command).
 - [x] Refactor: FullAuditEntity - Đổi `CreatedBy`/`UpdatedBy` từ `string` sang `Guid?`.
 - [x] Refactor: ICurrentUserContext - Đổi `UserId` từ `string?` sang `Guid?`, loại bỏ `Guid.Parse()` rải rác.
 - [x] Refactor: NovelDto - Bổ sung `Type`, `IsApproved`, `UploaderId`, `UploaderName`.
@@ -296,6 +322,11 @@
 ### Auth Service
 - `✅` `POST /api/v1/auth/register` (T2.3)
 - `✅` `POST /api/v1/auth/login` (T2.3)
+- `✅` `POST /api/v1/auth/refresh-token`
+- `✅` `POST /api/v1/auth/verify-email` - Xác thực kích hoạt tài khoản qua Gmail
+- `✅` `POST /api/v1/auth/resend-verification` - Gửi lại email xác thực
+- `✅` `POST /api/v1/auth/forgot-password` - Yêu cầu gửi mã đặt lại mật khẩu qua Gmail
+- `✅` `POST /api/v1/auth/reset-password` - Đặt lại mật khẩu mới
 
 ### User Service
 - `✅` `GET /api/v1/users/{id}/profile` (T2.4)
@@ -358,11 +389,15 @@
 - `✅` `POST /api/v1/novels/{id}/chapters` (T2.8) - Tạo chương mới (Nhập chữ)
 - `✅` `POST /api/v1/novels/{id}/chapters/upload` (T2.8) - Tạo chương mới (Upload file txt)
 - `✅` `POST /api/v1/novels/{id}/chapters/upload-epub-bulk` (T2.8.1) - Đăng chương hàng loạt bằng EPUB
+- `✅` `POST /api/v1/novels/{id}/chapters/upload-txt-bulk` - Đăng chương hàng loạt từ 1 file TXT lớn
 - `✅` `GET /api/v1/novels/{id}/chapters` - Lấy danh sách chương (Phân trang)
 - `✅` `GET /api/v1/novels/{id}/chapters/{chapterId}` - Lấy thông tin chi tiết chương
 - `✅` `GET /api/v1/chapters/{chapterId}/content` - Đọc nội dung chương (Redis Cache + Đếm View)
 - `✅` `POST /api/v1/chapters/{chapterId}/unlock` - Mở khoá (mua) chương truyện bằng xu trong ví
 - `✅` `PATCH /api/v1/chapters/{chapterId}/publish` - Xuất bản chương (Hỗ trợ Hangfire hẹn giờ)
+- `✅` `PATCH /api/v1/novels/{novelId}/chapters/bulk-publish` - Xuất bản chương hàng loạt (Hỗ trợ hẹn giờ)
+- `✅` `DELETE /api/v1/novels/{novelId}/chapters/bulk-delete` - Xoá chương hàng loạt (Cập nhật TotalChapters & LatestChapter)
+- `⚠️` `PATCH /api/v1/novels/{novelId}/chapters/bulk-unpublish` - Thu hồi xuất bản chương hàng loạt (Đang hoàn thiện handler)
 
 ### Bookmark Service
 - `✅` `POST /api/v1/bookmarks` - Bật/tắt Bookmark (Theo dõi truyện)
@@ -389,27 +424,25 @@
 - `✅` `GET /api/v1/novels/{novelId}/reviews` - Lấy danh sách đánh giá (phân trang)
 - `✅` `PUT /api/v1/novels/{novelId}/reviews/{reviewId}` - Cập nhật đánh giá
 - `✅` `DELETE /api/v1/novels/{novelId}/reviews/{reviewId}` - Xoá đánh giá
+- `✅` `POST /api/v1/novels/{novelId}/comments` - Đăng bình luận mới (hỗ trợ reply chuẩn hóa 2 cấp)
+- `✅` `GET /api/v1/novels/{novelId}/comments` - Lấy danh sách bình luận (phân trang + replies)
+- `✅` `PUT /api/v1/novels/{novelId}/comments/{commentId}` - Cập nhật bình luận
+- `✅` `DELETE /api/v1/novels/{novelId}/comments/{commentId}` - Xoá bình luận
 
 ## Đang làm (Dừng ở đây)
-- **Task hiện tại**: Đã hoàn thành đợt 1, 2, 3 và đang thực hiện Đợt 4 (Nâng cao).
-  - [x] Tạo Entity `Genre` và `NovelGenre` (Many-to-Many).
-  - [x] Triển khai API CRUD cho Thể loại (Admin).
-  - [x] Cập nhật luồng Create/Update Novel để gán Thể loại (`GenreIds`).
-  - [x] Hoàn thành API Xem số dư ví và Lịch sử giao dịch.
-  - [x] Hoàn thành API Cập nhật Chương (Update Chapter) & Xoá mềm (Delete).
-  - [x] Hoàn thành Module Comment (Bình luận): DTO, CRUD, Phân trang đệ quy.
-  - [x] Triển khai Refresh Token cho Auth Service.
-  - [x] Tạo Slug SEO cho Truyện (`GET /api/v1/novels/slug/{slug}`).
-  - [x] Bổ sung `Slug` cho Entity `Author` và chạy Migration.
-  - [x] Triển khai Sắp xếp đa chiều (`TopViews`, `TopRating`, `LatestUpdated`, `TotalBookmarks`, `CreatedDateDesc`) cho Novels.
-  - [x] Triển khai Tìm kiếm đa chiều không dấu qua `Slug` cho cả Tên truyện và Tên tác giả.
-
-## 🎉 HOÀN THÀNH (DONE) 🎉
-- [x] Tích hợp Serilog (Ghi log chuẩn chuyên nghiệp)
-- [x] Tích hợp Health Checks (Theo dõi tình trạng MySQL, Redis)
-- **Toàn bộ các chức năng (API, Docker, Unit Test, CI/CD, Logging, Monitoring) đã được triển khai đầy đủ 100%.**
-- Dự án đã hoàn toàn sẵn sàng để bạn đưa vào CV và vác đi phỏng vấn! 
+- **Task hiện tại**: Triển khai tính năng Xác thực tài khoản qua Gmail và Quên/Đặt lại mật khẩu (Auth Email Verification & Forgot Password).
+  - [x] Bước 1: Thiết kế kiến trúc Clean Architecture & dựng khung trống (Domain User Entity, ErrorCode, IUserRepo, IEmailService, EmailSettings, Commands, Handlers, Validators, API Endpoints).
+  - [x] Bước 2: Hoàn thiện logic nghiệp vụ (Business Logic):
+    - [x] EmailService (MailKit + MimeKit + Options Pattern + HTML Button link).
+    - [x] RegisterCommandHandler (Sinh token 32-byte, gán token vào User, gửi mail, set Redis rate limit 60s).
+    - [x] LoginCommandHandler (Kiểm tra IsEmailVerified, chặn đăng nhập khi chưa xác thực).
+    - [x] VerifyEmailCommandHandler (Xác thực token theo Email, cập nhật trạng thái IsEmailVerified, xóa token).
+    - [x] ResendVerificationEmailCommandHandler (Chống spam 60s bằng Redis, sinh token mới và gửi lại).
+    - [x] ForgotPasswordCommandHandler (Chống spam 60s bằng Redis, sinh token 15 phút, gửi mail đặt lại mật khẩu).
+    - [x] ResetPasswordCommandHandler (Xác thực token, hash mật khẩu mới, thu hồi Refresh Token cũ).
+  - [ ] Bước 3: Sửa các lỗi nhỏ sau Code Review và chạy Migration cập nhật Database.
 
 ## Bước tiếp theo (Next Steps)
-- Tự học thêm React/Vue để ráp giao diện.
-- Tự tìm hiểu cách deploy dự án lên máy chủ thật (VPS, AWS...).
+- Lập trình viên xử lý 3 điểm review nhỏ trong code.
+- Chạy lệnh Migration để cập nhật bảng Users trong MariaDB.
+- Test luồng thực tế trên Swagger.
