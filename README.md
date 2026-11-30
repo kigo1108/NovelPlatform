@@ -51,7 +51,7 @@ tests/
 ## Tính năng chính
 
 ### Quản lý nội dung & Tác nghiệp (Content & Creator Studio)
-- CRUD Truyện (Novel) và Chương (Chapter) với quy trình duyệt chặt chẽ (Approve Workflow)
+- CRUD Truyện (Novel) và Chương (Chapter) với quy trình duyệt chặt chẽ (Approve Workflow); hỗ trợ cập nhật metadata chương (tiêu đề, giá xu) mà giữ nguyên nội dung cũ nếu không gửi kèm `Content`
 - **Đăng chương hàng loạt (Bulk Operations):**
   - Tự động phân tích, tách và đăng hàng loạt chương qua file **EPUB** hoặc file **TXT** lớn
   - **Bulk Publish / Unpublish:** Xuất bản hoặc thu hồi xuất bản hàng loạt chương (hỗ trợ hẹn giờ xuất bản qua Hangfire)
@@ -100,7 +100,7 @@ tests/
 ### Lưu trữ Cloud & Hạ tầng
 - **Cloud Object Storage (MinIO / Cloudflare R2):** Upload/Download/Delete ảnh bìa, avatar và dữ liệu chương qua giao thức tương thích AWS S3; tự động bật SSL khi kết nối với **Cloudflare R2** (`cloudflarestorage.com`)
 - **CORS & Middleware tối ưu:** Cấu hình CORS chặt chẽ theo `Cors:AllowedOrigins`, tối ưu pipeline khi chạy trong Docker container hoặc đứng sau Reverse Proxy
-- Xử lý lỗi tập trung qua **Global Exception Middleware** + Result&lt;T&gt; Pattern
+- Xử lý lỗi tập trung qua **Global Exception Middleware** (tự động bắt `FluentValidation.ValidationException` trả về mã lỗi `400 Bad Request` tiếng Việt rõ ràng) + Result&lt;T&gt; Pattern
 
 ### Logging & Monitoring
 - **Serilog:** Ghi log ra Console (có màu) và file tự động xoay theo ngày (`Logs/log-yyyyMMdd.txt`), giữ tối đa 30 ngày
@@ -159,6 +159,18 @@ cp .env.example .env
 docker-compose up -d
 ```
 
+### Thẻ Test Thanh Toán VNPay (Sandbox)
+
+Để kiểm thử luồng nạp xu vào ví trên môi trường **VNPay Sandbox**, sử dụng thông tin thẻ test sau:
+
+| Thông tin | Giá trị |
+|:---|:---|
+| **Ngân hàng** | `NCB` |
+| **Số thẻ** | `9704198526191432198` |
+| **Tên chủ thẻ** | `NGUYEN VAN A` |
+| **Ngày phát hành** | `07/15` |
+| **Mật khẩu OTP** | `123456` |
+
 ## Chạy Unit Test
 
 ```bash
@@ -172,10 +184,10 @@ dotnet test tests/NovelPlatform.Application.Tests
 | Tổng API Endpoints | **88** |
 | Số Controller | **15** |
 | MediatR Handlers | **87** |
-| FluentValidation Validators | **21** |
+| FluentValidation Validators | **22** |
 | Tổng Entity | **21** |
 | Số Migration | **29** |
-| Tổng file code C# | **478 files** |
+| Tổng file code C# | **479 files** |
 | Tổng dòng code C# | **~34,000 lines** |
 
 ## Liên hệ
