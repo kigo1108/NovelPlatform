@@ -38,6 +38,19 @@ namespace NovelPlatform.API.Middlewares
 
             switch (exception)
             {
+                case FluentValidation.ValidationException valEx:
+                    statusCode = StatusCodes.Status400BadRequest;
+                    errorCode = ErrorCode.InvalidInput;
+                    var validationMessages = valEx.Errors
+                        .Select(e => e.ErrorMessage)
+                        .Where(m => !string.IsNullOrWhiteSpace(m))
+                        .Distinct()
+                        .ToList();
+                    message = validationMessages.Count > 0
+                        ? string.Join("; ", validationMessages)
+                        : "Dữ liệu không hợp lệ.";
+                    break;
+
                 case BusinessException bizEx:
                     statusCode = StatusCodes.Status400BadRequest;
                     errorCode = bizEx.ErrorCode;
