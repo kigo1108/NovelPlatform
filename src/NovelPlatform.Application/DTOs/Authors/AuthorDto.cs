@@ -10,6 +10,7 @@ namespace NovelPlatform.Application.DTOs.Authors
         Guid? AvatarFileId,
         string? AvatarUrl,
         AuthorStatus Status,
+        Guid? CreatedBy,
         DateTime CreatedDate,
         DateTime? UpdatedDate
     )
@@ -21,8 +22,9 @@ namespace NovelPlatform.Application.DTOs.Authors
                 Name: entity.Name,
                 Description: entity.Description,
                 AvatarFileId: entity.AvatarFileId,
-                AvatarUrl: entity.AvatarFile != null ? $"/api/v1/files/{entity.AvatarFileId}/preview" : null,
+                AvatarUrl: entity.AvatarFileId.HasValue ? $"/api/v1/files/{entity.AvatarFileId}/preview" : null,
                 Status: entity.Status,
+                CreatedBy: entity.CreatedBy,
                 CreatedDate: entity.CreatedDate,
                 UpdatedDate: entity.UpdatedDate
             );

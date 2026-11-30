@@ -1,5 +1,6 @@
 using MediatR;
 using NovelPlatform.Application.DTOs.Authors;
+using NovelPlatform.Application.Helpers;
 using NovelPlatform.Application.Interfaces;
 using NovelPlatform.Domain.Common;
 using NovelPlatform.Domain.Constants;
@@ -8,6 +9,7 @@ using NovelPlatform.Domain.Enums;
 using NovelPlatform.Domain.Exceptions;
 using NovelPlatform.Domain.Repositories;
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -47,25 +49,43 @@ namespace NovelPlatform.Application.Features.Authors.Commands.RegisterAsAuthor
                 return Result<AuthorDto>.Fail(new Error(ErrorCode.AuthorNameExists, "Bạn đã tạo hồ sơ tác giả trên hệ thống rồi. Vui lòng chờ duyệt hoặc sử dụng hồ sơ hiện tại."));
             }
 
-            var userProfile = await _userProfileRepo.GetByUserIdAsync(userId.Value, ct);
-            if (userProfile == null)
+            var user = await _userRepo.GetByIdAsync(userId.Value, ct);
+            if (user == null)
             {
-                return Result<AuthorDto>.Fail(new Error(ErrorCode.UserNotFound, "Không tìm thấy hồ sơ người dùng."));
+                return Result<AuthorDto>.Fail(new Error(ErrorCode.UserNotFound, "Không tìm thấy người dùng."));
+            }
+
+            var userProfile = await _userProfileRepo.GetByUserIdAsync(userId.Value, ct);
+
+            var authorName = !string.IsNullOrWhiteSpace(request.Name)
+                ? request.Name.Trim()
+                : (!string.IsNullOrWhiteSpace(userProfile?.DisplayName)
+                    ? userProfile.DisplayName.Trim()
+                    : user.Username);
+
+            var slug = SlugHelper.GenerateSlug(authorName);
+            var duplicateAuthors = await _authorRepo.FindAsync(
+                a => a.Name == authorName || (!string.IsNullOrEmpty(slug) && a.Slug == slug),
+                ct);
+            if (duplicateAuthors.Any())
+            {
+                return Result<AuthorDto>.Fail(new Error(ErrorCode.AuthorNameExists, "Tên tác giả đã tồn tại trên hệ thống."));
             }
 
             var newAuthor = new Author
             {
                 Id = userId.Value,
-                Name = userProfile.DisplayName,
+                Name = authorName,
                 Description = request.Description,
-                AvatarFileId = userProfile.AvatarFileId,
-                Status = AuthorStatus.Pending
+                AvatarFileId = userProfile?.AvatarFileId,
+                Status = AuthorStatus.Pending,
+                Slug = slug
             };
 
             await _authorRepo.AddAsync(newAuthor, ct);
             await _authorRepo.SaveChangesAsync(ct);
             // Gửi thông báo đăng kí tác giả
-            await _notificationService.SendNotificationToUserAsync(newAuthor.CreatedBy!.Value, "Đăng ký tác giả thành công", "Bạn đã đăng ký tác giả thành công. Vui lòng chờ xét duyệt.", NotificationType.Author, ct);
+            await _notificationService.SendNotificationToUserAsync(newAuthor.CreatedBy ?? userId.Value, "Đăng ký tác giả thành công", "Bạn đã đăng ký tác giả thành công. Vui lòng chờ xét duyệt.", NotificationType.Author, ct);
             var adminIds = await _userRepo.GetUserIdsByPermissionAsync(Permissions.Author.Approve, ct);
             await _notificationService.SendNotificationToUsersAsync(adminIds, "Có tác giả mới đăng ký", $"Tác giả {newAuthor.Name} vừa đăng ký. Vui lòng kiểm tra và xét duyệt.", NotificationType.Account, ct);
             return Result<AuthorDto>.Ok(AuthorDto.MapToDto(newAuthor));
