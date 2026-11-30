@@ -39,17 +39,21 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.UpdateChapter
             
             chapter.Title = request.Title;
             chapter.Price = request.Price;
-            chapter.WordCount = request.Content.Length;
-            
-            var objectName = $"chapters/{request.NovelId}/{chapter.Id}.txt";
-            await _storageService.UploadContentAsync(objectName, request.Content);
-            
+
+            if (request.Content != null)
+            {
+                chapter.WordCount = request.Content.Length;
+
+                var objectName = $"chapters/{request.NovelId}/{chapter.Id}.txt";
+                await _storageService.UploadContentAsync(objectName, request.Content);
+            }
+
             _chapterRepo.Update(chapter);
             await _chapterRepo.SaveChangesAsync(cancellationToken);
-            
+
             var cacheKey = $"chapter:content:{request.ChapterId}";
             await _cacheService.RemoveAsync(cacheKey, cancellationToken);
-            
+
             return Result<ChapterDto>.Ok(ChapterDto.MapToDto(chapter));
         }
     }

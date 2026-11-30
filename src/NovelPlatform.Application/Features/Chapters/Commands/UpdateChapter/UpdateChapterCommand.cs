@@ -9,7 +9,7 @@ namespace NovelPlatform.Application.Features.Chapters.Commands.UpdateChapter
         Guid NovelId,
         Guid ChapterId,
         string Title,
-        string Content,
+        string? Content,
         decimal Price
     ) : IRequest<Result<ChapterDto>>;
 }
