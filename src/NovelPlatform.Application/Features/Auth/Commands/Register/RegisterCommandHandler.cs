@@ -43,6 +43,11 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Gu
             EmailVerificationToken = verifyToken,
             EmailVerificationTokenExpiryTime = DateTime.UtcNow.AddMinutes(15)
         };
+        user.Profile = new UserProfile
+        {
+            UserId = user.Id,
+            DisplayName = cmd.Username
+        };
 
         await _userRepo.AddAsync(user);
         await _userRepo.SaveChangesAsync(ct);
